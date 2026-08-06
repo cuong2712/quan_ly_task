@@ -136,20 +136,18 @@ export const useManagerDashboard = () => {
             let totalP = 1;
             let totalC = 0;
 
-            if (res?.data?.items) {
-                rawList = res.data.items;
-                totalP = res.data.totalPages || 1;
-                totalC = res.data.totalCount || rawList.length;
-            } else if (res?.items) {
-                rawList = res.items;
-                totalP = res.totalPages || 1;
-                totalC = res.totalCount || rawList.length;
-            } else if (Array.isArray(res)) {
-                rawList = res;
-                totalC = res.length;
-            } else if (Array.isArray(res?.data)) {
-                rawList = res.data;
-                totalC = res.data.length;
+            const dataObj = res?.data ?? res?.Data ?? res;
+
+            if (Array.isArray(dataObj)) {
+                rawList = dataObj;
+                totalC = dataObj.length;
+            } else if (dataObj && typeof dataObj === 'object') {
+                const items = dataObj.items ?? dataObj.Items ?? (Array.isArray(dataObj.data) ? dataObj.data : null);
+                if (Array.isArray(items)) {
+                    rawList = items;
+                    totalP = dataObj.totalPages ?? dataObj.TotalPages ?? 1;
+                    totalC = dataObj.totalCount ?? dataObj.TotalCount ?? items.length;
+                }
             }
 
             setTotalPages(totalP);
@@ -224,26 +222,28 @@ export const useManagerDashboard = () => {
             // 3. LẮNG NGHE CHAT REALTIME
             conn.on("ReceiveChatMessage", (newMsg) => {
                 const senderId = newMsg.senderId || newMsg.SenderId;
+                const receiverId = newMsg.receiverId || newMsg.ReceiverId;
                 const senderName = newMsg.senderName || newMsg.SenderName || newMsg.username || 'Thành viên';
                 const messageContent = newMsg.message || newMsg.content || newMsg.Message || newMsg.Content || '';
-                const msgTime = new Date(newMsg.createdAt || newMsg.CreatedAt || Date.now()).getTime();
+                const msgTime = newMsg.createdAt || newMsg.CreatedAt || new Date().toISOString();
 
                 const currentChatUser = selectedChatUserRef.current;
+                const activeId = currentChatUser?.id ?? currentChatUser?.Id;
 
-                if (currentChatUser && String(senderId) === String(currentChatUser.id)) {
+                if (activeId && (String(senderId) === String(activeId) || String(receiverId) === String(activeId))) {
                     setMessages(prev => {
                         if (newMsg.id && prev.some(m => String(m.id) === String(newMsg.id))) return prev;
                         return [...prev, {
                             id: newMsg.id || Date.now(),
                             senderId: senderId,
-                            receiverId: newMsg.receiverId || user?.id,
+                            receiverId: receiverId,
                             content: messageContent,
                             message: messageContent,
-                            createdAt: newMsg.createdAt || new Date().toISOString()
+                            createdAt: msgTime
                         }];
                     });
                     setTimeout(() => messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' }), 50);
-                } else {
+                } else if (String(senderId) !== String(user?.id)) {
                     addToast(`💬 Tin nhắn từ ${senderName}`, messageContent, "chat");
                     unreadMapRef.current[senderId] = (unreadMapRef.current[senderId] || 0) + 1;
                     syncUnreadCount();
