@@ -1,0 +1,552 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Users\\nmcuong\\source\\repos\\test_1\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\nmcuong\\source\\repos\\test_1\\frontend\\src\\pages\\EmployeeDashboard.jsx||{3B902123-F8A7-4915-9F01-361F908088D0}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:frontend\\src\\pages\\EmployeeDashboard.jsx||{3B902123-F8A7-4915-9F01-361F908088D0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\nmcuong\\source\\repos\\test_1\\frontend\\src\\hooks\\useEmployeeDashboard.js||{3B902123-F8A7-4915-9F01-361F908088D0}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:frontend\\src\\hooks\\useEmployeeDashboard.js||{3B902123-F8A7-4915-9F01-361F908088D0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\nmcuong\\source\\repos\\test_1\\frontend\\src\\hooks\\useAdminDashboard.js||{3B902123-F8A7-4915-9F01-361F908088D0}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:frontend\\src\\hooks\\useAdminDashboard.js||{3B902123-F8A7-4915-9F01-361F908088D0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\nmcuong\\source\\repos\\test_1\\frontend\\src\\pages\\LoginPage.jsx||{3B902123-F8A7-4915-9F01-361F908088D0}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:frontend\\src\\pages\\LoginPage.jsx||{3B902123-F8A7-4915-9F01-361F908088D0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\nmcuong\\source\\repos\\test_1\\frontend\\vite.config.js||{3B902123-F8A7-4915-9F01-361F908088D0}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:frontend\\vite.config.js||{3B902123-F8A7-4915-9F01-361F908088D0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\nmcuong\\source\\repos\\test_1\\frontend\\src\\api\\signalrService.js||{3B902123-F8A7-4915-9F01-361F908088D0}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:frontend\\src\\api\\signalrService.js||{3B902123-F8A7-4915-9F01-361F908088D0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\nmcuong\\source\\repos\\test_1\\frontend\\src\\services\\api.jsx||{3B902123-F8A7-4915-9F01-361F908088D0}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:frontend\\src\\services\\api.jsx||{3B902123-F8A7-4915-9F01-361F908088D0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\nmcuong\\source\\repos\\test_1\\frontend\\src\\context\\AuthHeaderContext.jsx||{3B902123-F8A7-4915-9F01-361F908088D0}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:frontend\\src\\context\\AuthHeaderContext.jsx||{3B902123-F8A7-4915-9F01-361F908088D0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\nmcuong\\source\\repos\\test_1\\project_CRUD\\Services\\TaskService.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:project_CRUD\\Services\\TaskService.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\nmcuong\\source\\repos\\test_1\\project_CRUD\\Program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:project_CRUD\\Program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\nmcuong\\source\\repos\\test_1\\project_CRUD\\DTOs\\ApiResponse.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:project_CRUD\\DTOs\\ApiResponse.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\nmcuong\\source\\repos\\test_1\\project_CRUD\\Models\\User.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:project_CRUD\\Models\\User.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\nmcuong\\source\\repos\\test_1\\project_CRUD\\Data\\AppDbContext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:project_CRUD\\Data\\AppDbContext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\nmcuong\\source\\repos\\test_1\\project_CRUD\\Controllers\\TaskController.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:project_CRUD\\Controllers\\TaskController.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\nmcuong\\source\\repos\\test_1\\project_CRUD\\Controllers\\AuthController.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:project_CRUD\\Controllers\\AuthController.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\nmcuong\\source\\repos\\test_1\\project_CRUD\\Models\\TaskItem.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:project_CRUD\\Models\\TaskItem.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\nmcuong\\source\\repos\\test_1\\project_CRUD\\DTOs\\TaskResponseDto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:project_CRUD\\DTOs\\TaskResponseDto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\nmcuong\\source\\repos\\test_1\\frontend\\src\\api\\taskService.js||{3B902123-F8A7-4915-9F01-361F908088D0}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:frontend\\src\\api\\taskService.js||{3B902123-F8A7-4915-9F01-361F908088D0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\nmcuong\\source\\repos\\test_1\\project_CRUD\\Models\\Department.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:project_CRUD\\Models\\Department.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\nmcuong\\source\\repos\\test_1\\project_CRUD\\Services\\ITaskService.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:project_CRUD\\Services\\ITaskService.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\nmcuong\\source\\repos\\test_1\\project_CRUD\\DTOs\\TaskItemDtos.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:project_CRUD\\DTOs\\TaskItemDtos.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\nmcuong\\source\\repos\\test_1\\project_CRUD\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:project_CRUD\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\nmcuong\\source\\repos\\test_1\\project_CRUD\\Controllers\\AdminController.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:project_CRUD\\Controllers\\AdminController.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\nmcuong\\source\\repos\\test_1\\project_CRUD\\Hubs\\TaskHub.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:project_CRUD\\Hubs\\TaskHub.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\nmcuong\\source\\repos\\test_1\\frontend\\src\\hooks\\useManagerDashboard.js||{3B902123-F8A7-4915-9F01-361F908088D0}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:frontend\\src\\hooks\\useManagerDashboard.js||{3B902123-F8A7-4915-9F01-361F908088D0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\nmcuong\\source\\repos\\test_1\\frontend\\src\\pages\\ManagerDashboard.jsx||{3B902123-F8A7-4915-9F01-361F908088D0}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:frontend\\src\\pages\\ManagerDashboard.jsx||{3B902123-F8A7-4915-9F01-361F908088D0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\nmcuong\\source\\repos\\test_1\\project_CRUD\\DTOs\\ChatMessageDto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:project_CRUD\\DTOs\\ChatMessageDto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\nmcuong\\source\\repos\\test_1\\project_CRUD\\Controllers\\ChatController.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:project_CRUD\\Controllers\\ChatController.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\nmcuong\\source\\repos\\test_1\\project_CRUD\\Models\\ChatMessage.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:project_CRUD\\Models\\ChatMessage.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\nmcuong\\source\\repos\\test_1\\project_CRUD\\DTOs\\AuthDtos.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:project_CRUD\\DTOs\\AuthDtos.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\nmcuong\\source\\repos\\test_1\\project_CRUD\\DTOs\\TaskCreateDto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:project_CRUD\\DTOs\\TaskCreateDto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\nmcuong\\source\\repos\\test_1\\project_CRUD\\DTOs\\TaskUpdateDto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:project_CRUD\\DTOs\\TaskUpdateDto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\nmcuong\\source\\repos\\test_1\\frontend\\src\\components\\TaskFormModal.jsx||{3B902123-F8A7-4915-9F01-361F908088D0}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:frontend\\src\\components\\TaskFormModal.jsx||{3B902123-F8A7-4915-9F01-361F908088D0}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 6,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 17,
+              "Title": "taskService.js",
+              "DocumentMoniker": "C:\\Users\\nmcuong\\source\\repos\\test_1\\frontend\\src\\api\\taskService.js",
+              "RelativeDocumentMoniker": "frontend\\src\\api\\taskService.js",
+              "ToolTip": "C:\\Users\\nmcuong\\source\\repos\\test_1\\frontend\\src\\api\\taskService.js",
+              "RelativeToolTip": "frontend\\src\\api\\taskService.js",
+              "ViewState": "AgIAAJQAAAAAAAAAAAAuwMYAAAAUAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001646|",
+              "WhenOpened": "2026-07-22T07:49:00.655Z",
+              "IsPinned": true
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 8,
+              "Title": "TaskService.cs",
+              "DocumentMoniker": "C:\\Users\\nmcuong\\source\\repos\\test_1\\project_CRUD\\Services\\TaskService.cs",
+              "RelativeDocumentMoniker": "project_CRUD\\Services\\TaskService.cs",
+              "ToolTip": "C:\\Users\\nmcuong\\source\\repos\\test_1\\project_CRUD\\Services\\TaskService.cs",
+              "RelativeToolTip": "project_CRUD\\Services\\TaskService.cs",
+              "ViewState": "AgIAAGYBAAAAAAAAAAAAAHIBAABCAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-07-23T02:25:13.122Z",
+              "IsPinned": true
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "vite.config.js",
+              "DocumentMoniker": "C:\\Users\\nmcuong\\source\\repos\\test_1\\frontend\\vite.config.js",
+              "RelativeDocumentMoniker": "frontend\\vite.config.js",
+              "ToolTip": "C:\\Users\\nmcuong\\source\\repos\\test_1\\frontend\\vite.config.js",
+              "RelativeToolTip": "frontend\\vite.config.js",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001646|",
+              "WhenOpened": "2026-07-29T08:25:50.75Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "signalrService.js",
+              "DocumentMoniker": "C:\\Users\\nmcuong\\source\\repos\\test_1\\frontend\\src\\api\\signalrService.js",
+              "RelativeDocumentMoniker": "frontend\\src\\api\\signalrService.js",
+              "ToolTip": "C:\\Users\\nmcuong\\source\\repos\\test_1\\frontend\\src\\api\\signalrService.js",
+              "RelativeToolTip": "frontend\\src\\api\\signalrService.js",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAgAAABOAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001646|",
+              "WhenOpened": "2026-07-29T08:24:51.659Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "useAdminDashboard.js",
+              "DocumentMoniker": "C:\\Users\\nmcuong\\source\\repos\\test_1\\frontend\\src\\hooks\\useAdminDashboard.js",
+              "RelativeDocumentMoniker": "frontend\\src\\hooks\\useAdminDashboard.js",
+              "ToolTip": "C:\\Users\\nmcuong\\source\\repos\\test_1\\frontend\\src\\hooks\\useAdminDashboard.js",
+              "RelativeToolTip": "frontend\\src\\hooks\\useAdminDashboard.js",
+              "ViewState": "AgIAADwAAAAAAAAAAAAAAEgAAABFAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001646|",
+              "WhenOpened": "2026-07-29T08:22:11.248Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "LoginPage.jsx",
+              "DocumentMoniker": "C:\\Users\\nmcuong\\source\\repos\\test_1\\frontend\\src\\pages\\LoginPage.jsx",
+              "RelativeDocumentMoniker": "frontend\\src\\pages\\LoginPage.jsx",
+              "ToolTip": "C:\\Users\\nmcuong\\source\\repos\\test_1\\frontend\\src\\pages\\LoginPage.jsx",
+              "RelativeToolTip": "frontend\\src\\pages\\LoginPage.jsx",
+              "ViewState": "AgIAAGAAAAAAAAAAAAAAAFcAAAA0AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003663|",
+              "WhenOpened": "2026-07-28T01:41:08.156Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "EmployeeDashboard.jsx",
+              "DocumentMoniker": "C:\\Users\\nmcuong\\source\\repos\\test_1\\frontend\\src\\pages\\EmployeeDashboard.jsx",
+              "RelativeDocumentMoniker": "frontend\\src\\pages\\EmployeeDashboard.jsx",
+              "ToolTip": "C:\\Users\\nmcuong\\source\\repos\\test_1\\frontend\\src\\pages\\EmployeeDashboard.jsx",
+              "RelativeToolTip": "frontend\\src\\pages\\EmployeeDashboard.jsx",
+              "ViewState": "AgIAAJkAAAAAAAAAAAAAAJkAAABDAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003663|",
+              "WhenOpened": "2026-07-28T01:23:24.936Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "useEmployeeDashboard.js",
+              "DocumentMoniker": "C:\\Users\\nmcuong\\source\\repos\\test_1\\frontend\\src\\hooks\\useEmployeeDashboard.js",
+              "RelativeDocumentMoniker": "frontend\\src\\hooks\\useEmployeeDashboard.js",
+              "ToolTip": "C:\\Users\\nmcuong\\source\\repos\\test_1\\frontend\\src\\hooks\\useEmployeeDashboard.js",
+              "RelativeToolTip": "frontend\\src\\hooks\\useEmployeeDashboard.js",
+              "ViewState": "AgIAAMwBAAAAAAAAAAAAAOMBAAAYAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001646|",
+              "WhenOpened": "2026-07-28T01:32:38.172Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
+              "Title": "AuthHeaderContext.jsx",
+              "DocumentMoniker": "C:\\Users\\nmcuong\\source\\repos\\test_1\\frontend\\src\\context\\AuthHeaderContext.jsx",
+              "RelativeDocumentMoniker": "frontend\\src\\context\\AuthHeaderContext.jsx",
+              "ToolTip": "C:\\Users\\nmcuong\\source\\repos\\test_1\\frontend\\src\\context\\AuthHeaderContext.jsx",
+              "RelativeToolTip": "frontend\\src\\context\\AuthHeaderContext.jsx",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABAAAAAaAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003663|",
+              "WhenOpened": "2026-07-29T08:23:53.083Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 10,
+              "Title": "ApiResponse.cs",
+              "DocumentMoniker": "C:\\Users\\nmcuong\\source\\repos\\test_1\\project_CRUD\\DTOs\\ApiResponse.cs",
+              "RelativeDocumentMoniker": "project_CRUD\\DTOs\\ApiResponse.cs",
+              "ToolTip": "C:\\Users\\nmcuong\\source\\repos\\test_1\\project_CRUD\\DTOs\\ApiResponse.cs",
+              "RelativeToolTip": "project_CRUD\\DTOs\\ApiResponse.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-07-29T08:06:13.427Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 11,
+              "Title": "User.cs",
+              "DocumentMoniker": "C:\\Users\\nmcuong\\source\\repos\\test_1\\project_CRUD\\Models\\User.cs",
+              "RelativeDocumentMoniker": "project_CRUD\\Models\\User.cs",
+              "ToolTip": "C:\\Users\\nmcuong\\source\\repos\\test_1\\project_CRUD\\Models\\User.cs",
+              "RelativeToolTip": "project_CRUD\\Models\\User.cs",
+              "ViewState": "AgIAAAMAAAAAAAAAAAAAAA0AAAAFAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-07-23T10:05:58.847Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 12,
+              "Title": "AppDbContext.cs",
+              "DocumentMoniker": "C:\\Users\\nmcuong\\source\\repos\\test_1\\project_CRUD\\Data\\AppDbContext.cs",
+              "RelativeDocumentMoniker": "project_CRUD\\Data\\AppDbContext.cs",
+              "ToolTip": "C:\\Users\\nmcuong\\source\\repos\\test_1\\project_CRUD\\Data\\AppDbContext.cs",
+              "RelativeToolTip": "project_CRUD\\Data\\AppDbContext.cs",
+              "ViewState": "AgIAAB4AAAAAAAAAAAAAAAkAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-07-27T04:09:19.142Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 9,
+              "Title": "Program.cs",
+              "DocumentMoniker": "C:\\Users\\nmcuong\\source\\repos\\test_1\\project_CRUD\\Program.cs",
+              "RelativeDocumentMoniker": "project_CRUD\\Program.cs",
+              "ToolTip": "C:\\Users\\nmcuong\\source\\repos\\test_1\\project_CRUD\\Program.cs",
+              "RelativeToolTip": "project_CRUD\\Program.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABcAAAAqAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-07-27T06:30:44.563Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "api.jsx",
+              "DocumentMoniker": "C:\\Users\\nmcuong\\source\\repos\\test_1\\frontend\\src\\services\\api.jsx",
+              "RelativeDocumentMoniker": "frontend\\src\\services\\api.jsx",
+              "ToolTip": "C:\\Users\\nmcuong\\source\\repos\\test_1\\frontend\\src\\services\\api.jsx",
+              "RelativeToolTip": "frontend\\src\\services\\api.jsx",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABcAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003663|",
+              "WhenOpened": "2026-07-28T01:27:54.893Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 13,
+              "Title": "TaskController.cs",
+              "DocumentMoniker": "C:\\Users\\nmcuong\\source\\repos\\test_1\\project_CRUD\\Controllers\\TaskController.cs",
+              "RelativeDocumentMoniker": "project_CRUD\\Controllers\\TaskController.cs",
+              "ToolTip": "C:\\Users\\nmcuong\\source\\repos\\test_1\\project_CRUD\\Controllers\\TaskController.cs",
+              "RelativeToolTip": "project_CRUD\\Controllers\\TaskController.cs",
+              "ViewState": "AgIAAAwAAAAAAAAAAAAAAA4AAAAYAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-07-27T06:28:41.548Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 14,
+              "Title": "AuthController.cs",
+              "DocumentMoniker": "C:\\Users\\nmcuong\\source\\repos\\test_1\\project_CRUD\\Controllers\\AuthController.cs",
+              "RelativeDocumentMoniker": "project_CRUD\\Controllers\\AuthController.cs",
+              "ToolTip": "C:\\Users\\nmcuong\\source\\repos\\test_1\\project_CRUD\\Controllers\\AuthController.cs",
+              "RelativeToolTip": "project_CRUD\\Controllers\\AuthController.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAF0AAAANAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-07-23T08:34:56.619Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 16,
+              "Title": "TaskResponseDto.cs",
+              "DocumentMoniker": "C:\\Users\\nmcuong\\source\\repos\\test_1\\project_CRUD\\DTOs\\TaskResponseDto.cs",
+              "RelativeDocumentMoniker": "project_CRUD\\DTOs\\TaskResponseDto.cs",
+              "ToolTip": "C:\\Users\\nmcuong\\source\\repos\\test_1\\project_CRUD\\DTOs\\TaskResponseDto.cs",
+              "RelativeToolTip": "project_CRUD\\DTOs\\TaskResponseDto.cs",
+              "ViewState": "AgIAAAcAAAAAAAAAAAAAACEAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-07-23T04:37:32.914Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 18,
+              "Title": "Department.cs",
+              "DocumentMoniker": "C:\\Users\\nmcuong\\source\\repos\\test_1\\project_CRUD\\Models\\Department.cs",
+              "RelativeDocumentMoniker": "project_CRUD\\Models\\Department.cs",
+              "ToolTip": "C:\\Users\\nmcuong\\source\\repos\\test_1\\project_CRUD\\Models\\Department.cs",
+              "RelativeToolTip": "project_CRUD\\Models\\Department.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABEAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-07-28T09:13:15.11Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 15,
+              "Title": "TaskItem.cs",
+              "DocumentMoniker": "C:\\Users\\nmcuong\\source\\repos\\test_1\\project_CRUD\\Models\\TaskItem.cs",
+              "RelativeDocumentMoniker": "project_CRUD\\Models\\TaskItem.cs",
+              "ToolTip": "C:\\Users\\nmcuong\\source\\repos\\test_1\\project_CRUD\\Models\\TaskItem.cs",
+              "RelativeToolTip": "project_CRUD\\Models\\TaskItem.cs",
+              "ViewState": "AgIAAB8AAAAAAAAAAAAAADYAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-07-23T04:29:27.813Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 19,
+              "Title": "ITaskService.cs",
+              "DocumentMoniker": "C:\\Users\\nmcuong\\source\\repos\\test_1\\project_CRUD\\Services\\ITaskService.cs",
+              "RelativeDocumentMoniker": "project_CRUD\\Services\\ITaskService.cs",
+              "ToolTip": "C:\\Users\\nmcuong\\source\\repos\\test_1\\project_CRUD\\Services\\ITaskService.cs",
+              "RelativeToolTip": "project_CRUD\\Services\\ITaskService.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAB4AAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-07-23T02:53:01.634Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 20,
+              "Title": "TaskItemDtos.cs",
+              "DocumentMoniker": "C:\\Users\\nmcuong\\source\\repos\\test_1\\project_CRUD\\DTOs\\TaskItemDtos.cs",
+              "RelativeDocumentMoniker": "project_CRUD\\DTOs\\TaskItemDtos.cs",
+              "ToolTip": "C:\\Users\\nmcuong\\source\\repos\\test_1\\project_CRUD\\DTOs\\TaskItemDtos.cs",
+              "RelativeToolTip": "project_CRUD\\DTOs\\TaskItemDtos.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA4AAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-07-29T03:12:44.53Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 21,
+              "Title": "appsettings.json",
+              "DocumentMoniker": "C:\\Users\\nmcuong\\source\\repos\\test_1\\project_CRUD\\appsettings.json",
+              "RelativeDocumentMoniker": "project_CRUD\\appsettings.json",
+              "ToolTip": "C:\\Users\\nmcuong\\source\\repos\\test_1\\project_CRUD\\appsettings.json",
+              "RelativeToolTip": "project_CRUD\\appsettings.json",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAkAAABnAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
+              "WhenOpened": "2026-07-23T08:31:34.656Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 23,
+              "Title": "TaskHub.cs",
+              "DocumentMoniker": "C:\\Users\\nmcuong\\source\\repos\\test_1\\project_CRUD\\Hubs\\TaskHub.cs",
+              "RelativeDocumentMoniker": "project_CRUD\\Hubs\\TaskHub.cs",
+              "ToolTip": "C:\\Users\\nmcuong\\source\\repos\\test_1\\project_CRUD\\Hubs\\TaskHub.cs",
+              "RelativeToolTip": "project_CRUD\\Hubs\\TaskHub.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABkAAAAJAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-07-28T04:02:21.976Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 24,
+              "Title": "useManagerDashboard.js",
+              "DocumentMoniker": "C:\\Users\\nmcuong\\source\\repos\\test_1\\frontend\\src\\hooks\\useManagerDashboard.js",
+              "RelativeDocumentMoniker": "frontend\\src\\hooks\\useManagerDashboard.js",
+              "ToolTip": "C:\\Users\\nmcuong\\source\\repos\\test_1\\frontend\\src\\hooks\\useManagerDashboard.js",
+              "RelativeToolTip": "frontend\\src\\hooks\\useManagerDashboard.js",
+              "ViewState": "AgIAAGMBAAAAAAAAAAAUwMwBAAACAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001646|",
+              "WhenOpened": "2026-07-28T01:32:59.518Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 22,
+              "Title": "AdminController.cs",
+              "DocumentMoniker": "C:\\Users\\nmcuong\\source\\repos\\test_1\\project_CRUD\\Controllers\\AdminController.cs",
+              "RelativeDocumentMoniker": "project_CRUD\\Controllers\\AdminController.cs",
+              "ToolTip": "C:\\Users\\nmcuong\\source\\repos\\test_1\\project_CRUD\\Controllers\\AdminController.cs",
+              "RelativeToolTip": "project_CRUD\\Controllers\\AdminController.cs",
+              "ViewState": "AgIAAI4AAAAAAAAAAAAowKoAAABbAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-07-28T09:57:53.469Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 26,
+              "Title": "ChatMessageDto.cs",
+              "DocumentMoniker": "C:\\Users\\nmcuong\\source\\repos\\test_1\\project_CRUD\\DTOs\\ChatMessageDto.cs",
+              "RelativeDocumentMoniker": "project_CRUD\\DTOs\\ChatMessageDto.cs",
+              "ToolTip": "C:\\Users\\nmcuong\\source\\repos\\test_1\\project_CRUD\\DTOs\\ChatMessageDto.cs",
+              "RelativeToolTip": "project_CRUD\\DTOs\\ChatMessageDto.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABIAAAAvAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-07-23T03:15:35.957Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 25,
+              "Title": "ManagerDashboard.jsx",
+              "DocumentMoniker": "C:\\Users\\nmcuong\\source\\repos\\test_1\\frontend\\src\\pages\\ManagerDashboard.jsx",
+              "RelativeDocumentMoniker": "frontend\\src\\pages\\ManagerDashboard.jsx",
+              "ToolTip": "C:\\Users\\nmcuong\\source\\repos\\test_1\\frontend\\src\\pages\\ManagerDashboard.jsx",
+              "RelativeToolTip": "frontend\\src\\pages\\ManagerDashboard.jsx",
+              "ViewState": "AgIAAAsCAAAAAAAAAAAUwCMCAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003663|",
+              "WhenOpened": "2026-07-23T02:55:14.413Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 27,
+              "Title": "ChatController.cs",
+              "DocumentMoniker": "C:\\Users\\nmcuong\\source\\repos\\test_1\\project_CRUD\\Controllers\\ChatController.cs",
+              "RelativeDocumentMoniker": "project_CRUD\\Controllers\\ChatController.cs",
+              "ToolTip": "C:\\Users\\nmcuong\\source\\repos\\test_1\\project_CRUD\\Controllers\\ChatController.cs",
+              "RelativeToolTip": "project_CRUD\\Controllers\\ChatController.cs",
+              "ViewState": "AgIAAEUAAAAAAAAAAAAAAFcAAAA3AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-07-27T04:11:31.622Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 28,
+              "Title": "ChatMessage.cs",
+              "DocumentMoniker": "C:\\Users\\nmcuong\\source\\repos\\test_1\\project_CRUD\\Models\\ChatMessage.cs",
+              "RelativeDocumentMoniker": "project_CRUD\\Models\\ChatMessage.cs",
+              "ToolTip": "C:\\Users\\nmcuong\\source\\repos\\test_1\\project_CRUD\\Models\\ChatMessage.cs",
+              "RelativeToolTip": "project_CRUD\\Models\\ChatMessage.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABcAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-07-23T03:14:16.434Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 29,
+              "Title": "AuthDtos.cs",
+              "DocumentMoniker": "C:\\Users\\nmcuong\\source\\repos\\test_1\\project_CRUD\\DTOs\\AuthDtos.cs",
+              "RelativeDocumentMoniker": "project_CRUD\\DTOs\\AuthDtos.cs",
+              "ToolTip": "C:\\Users\\nmcuong\\source\\repos\\test_1\\project_CRUD\\DTOs\\AuthDtos.cs",
+              "RelativeToolTip": "project_CRUD\\DTOs\\AuthDtos.cs",
+              "ViewState": "AgIAAAQAAAAAAAAAAAAAwBkAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-07-23T08:34:07.755Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 30,
+              "Title": "TaskCreateDto.cs",
+              "DocumentMoniker": "C:\\Users\\nmcuong\\source\\repos\\test_1\\project_CRUD\\DTOs\\TaskCreateDto.cs",
+              "RelativeDocumentMoniker": "project_CRUD\\DTOs\\TaskCreateDto.cs",
+              "ToolTip": "C:\\Users\\nmcuong\\source\\repos\\test_1\\project_CRUD\\DTOs\\TaskCreateDto.cs",
+              "RelativeToolTip": "project_CRUD\\DTOs\\TaskCreateDto.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABsAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-07-23T02:35:10.607Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 31,
+              "Title": "TaskUpdateDto.cs",
+              "DocumentMoniker": "C:\\Users\\nmcuong\\source\\repos\\test_1\\project_CRUD\\DTOs\\TaskUpdateDto.cs",
+              "RelativeDocumentMoniker": "project_CRUD\\DTOs\\TaskUpdateDto.cs",
+              "ToolTip": "C:\\Users\\nmcuong\\source\\repos\\test_1\\project_CRUD\\DTOs\\TaskUpdateDto.cs",
+              "RelativeToolTip": "project_CRUD\\DTOs\\TaskUpdateDto.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABgAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-07-23T04:50:15.643Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 32,
+              "Title": "TaskFormModal.jsx",
+              "DocumentMoniker": "C:\\Users\\nmcuong\\source\\repos\\test_1\\frontend\\src\\components\\TaskFormModal.jsx",
+              "RelativeDocumentMoniker": "frontend\\src\\components\\TaskFormModal.jsx",
+              "ToolTip": "C:\\Users\\nmcuong\\source\\repos\\test_1\\frontend\\src\\components\\TaskFormModal.jsx",
+              "RelativeToolTip": "frontend\\src\\components\\TaskFormModal.jsx",
+              "ViewState": "AgIAADwAAAAAAAAAAAAIwFUAAAB0AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003663|",
+              "WhenOpened": "2026-07-23T02:40:53.419Z"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

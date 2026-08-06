@@ -1,0 +1,117 @@
+using Microsoft.AspNetCore.SignalR;
+using Microsoft.EntityFrameworkCore;
+using project_CRUD.Data;
+using project_CRUD.DTOs;
+using project_CRUD.Hubs;
+using project_CRUD.Models;
+
+namespace project_CRUD.Services
+{
+    public class ChatService : IChatService
+    {
+        private readonly AppDbContext _context;
+        private readonly IHubContext<TaskHub> _hubContext;
+        private const string AdminRole = "Admin";
+
+        public ChatService(AppDbContext context, IHubContext<TaskHub> hubContext)
+        {
+            _context = context;
+            _hubContext = hubContext;
+        }
+
+        public async Task<bool> CanChatAsync(int currentUserId, int otherUserId)
+        {
+            if (currentUserId == otherUserId) return false;// ko chat với chính mình
+
+            var sender = await _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == currentUserId);
+            var receiver = await _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == otherUserId);
+            if (sender == null || receiver == null) return false;
+
+            // Admin can chat with anyone
+            if (string.Equals(sender.Role, AdminRole, StringComparison.OrdinalIgnoreCase)) return true;
+
+            // Only allow chat when both users belong to the same Department
+            if (sender.DepartmentId.HasValue && receiver.DepartmentId.HasValue && sender.DepartmentId == receiver.DepartmentId)
+                return true;
+
+            return false;
+        }
+
+        public async Task<ChatMessageDto?> SendMessageAsync(int senderId, SendChatMessageDto dto)
+        {
+            if (!await CanChatAsync(senderId, dto.ReceiverId)) return null;
+
+            var receiver = await _context.Users.FindAsync(dto.ReceiverId);
+            if (receiver == null) return null;
+
+            var chatMessage = ChatMessage.Create(senderId, dto.ReceiverId, dto.Message);
+            _context.ChatMessages.Add(chatMessage);
+            await _context.SaveChangesAsync();
+
+            var sender = await _context.Users.FindAsync(senderId);
+
+            var result = new ChatMessageDto
+            {
+                Id = chatMessage.Id,
+                SenderId = senderId,
+                SenderName = sender?.Username ?? string.Empty,
+                ReceiverId = dto.ReceiverId,
+                ReceiverName = receiver.Username,
+                Message = chatMessage.Message,
+                CreatedAt = chatMessage.CreatedAt
+            };
+
+            // SignalR notify receiver
+            await _hubContext.Clients.Group($"User_{dto.ReceiverId}").SendAsync("ReceiveChatMessage", result);
+
+            return result;
+        }
+
+        public async Task<IEnumerable<ChatMessageDto>> GetConversationAsync(int currentUserId, int otherUserId)// lấy danh sách tin nhắn giữa 2 user
+        {
+            if (!await CanChatAsync(currentUserId, otherUserId)) return Enumerable.Empty<ChatMessageDto>();
+
+            var messages = await _context.ChatMessages
+                .AsNoTracking()
+                .Include(m => m.Sender)
+                .Include(m => m.Receiver)
+                .Where(m => (m.SenderId == currentUserId && m.ReceiverId == otherUserId) ||
+                            (m.SenderId == otherUserId && m.ReceiverId == currentUserId))
+                .OrderBy(m => m.CreatedAt)// sắp xếp theo thời gian gửi tin nhắn
+                .Select(m => new ChatMessageDto
+                {
+                    Id = m.Id,
+                    SenderId = m.SenderId,
+                    SenderName = m.Sender.Username,
+                    ReceiverId = m.ReceiverId,
+                    ReceiverName = m.Receiver.Username,
+                    Message = m.Message,
+                    CreatedAt = m.CreatedAt
+                })
+                .ToListAsync();
+
+            return messages;
+        }
+
+        public async Task<IEnumerable<object>> GetChatUsersAsync(int currentUserId)
+        {
+            var current = await _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == currentUserId);
+            if (current == null) return Enumerable.Empty<object>();
+
+            if (string.Equals(current.Role, AdminRole, StringComparison.OrdinalIgnoreCase))
+            {
+                return await _context.Users.AsNoTracking()
+                    .Where(u => u.Id != currentUserId)
+                    .Select(u => new { u.Id, u.Username, u.Role })
+                    .ToListAsync();
+            }
+
+            if (!current.DepartmentId.HasValue) return Enumerable.Empty<object>();
+
+            return await _context.Users.AsNoTracking()
+                .Where(u => u.Id != currentUserId && u.DepartmentId == current.DepartmentId)
+                .Select(u => new { u.Id, u.Username, u.Role })
+                .ToListAsync();
+        }
+    }
+}

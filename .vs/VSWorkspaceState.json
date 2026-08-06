@@ -1,0 +1,15 @@
+{
+  "ExpandedNodes": [
+    "",
+    "\\frontend",
+    "\\frontend\\src",
+    "\\frontend\\src\\components",
+    "\\frontend\\src\\context",
+    "\\frontend\\src\\hooks",
+    "\\frontend\\src\\pages",
+    "\\frontend\\src\\services",
+    "\\project_CRUD",
+    "\\project_CRUD\\Data"
+  ],
+  "PreviewInSolutionExplorer": false
+}

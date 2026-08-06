@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Admin - Quản lý Người dùng & Phòng ban</title>
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+  <div class="container">
+    <h1>Trang Admin - Người dùng & Phòng ban</h1>
+
+    <div class="token-row">
+      <label>Token (Bearer):</label>
+      <input id="token" placeholder="Dán token JWT ở đây" style="width:60%" />
+      <button id="setToken">Set</button>
+    </div>
+
+    <section class="filters">
+      <h2>Bộ lọc người dùng</h2>
+      <div class="filter-row">
+        <input id="filterName" placeholder="Tên người dùng" />
+        <input id="filterId" placeholder="ID" />
+        <input id="filterManager" placeholder="Tên quản lý" />
+        <select id="filterDepartment">
+          <option value="">-- Tất cả phòng ban --</option>
+        </select>
+        <button id="applyFilter">Lọc</button>
+        <button id="clearFilter">Xóa</button>
+      </div>
+    </section>
+
+    <section class="actions">
+      <button id="openCreateDept">Tạo phòng ban</button>
+      <button id="openCreateUser">Tạo người dùng</button>
+      <button id="refreshBtn">Làm mới</button>
+    </section>
+
+    <section>
+      <h2>Danh sách người dùng</h2>
+      <table id="usersTable">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Username</th>
+            <th>Vai trò</th>
+            <th>Active</th>
+            <th>Phòng ban</th>
+            <th>Quản lý</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <!-- Create Department Modal -->
+    <div id="deptModal" class="modal">
+      <div class="modal-content">
+        <span class="close" data-target="deptModal">×</span>
+        <h3>Tạo phòng ban</h3>
+        <input id="deptName" placeholder="Tên phòng ban" />
+        <textarea id="deptDesc" placeholder="Mô tả (tùy chọn)"></textarea>
+        <button id="createDeptBtn">Tạo</button>
+      </div>
+    </div>
+
+    <!-- Create User Modal -->
+    <div id="userModal" class="modal">
+      <div class="modal-content">
+        <span class="close" data-target="userModal">×</span>
+        <h3>Tạo người dùng</h3>
+        <input id="newUsername" placeholder="Username" />
+        <input id="newPassword" placeholder="Password" type="password" />
+        <select id="newRole">
+          <option value="Employee">Employee</option>
+          <option value="Manager">Manager</option>
+          <option value="Admin">Admin</option>
+        </select>
+        <select id="newDepartment">
+          <option value="">-- Chọn phòng ban (nếu có) --</option>
+        </select>
+        <select id="newManager">
+          <option value="">-- Chọn quản lý (nếu có) --</option>
+        </select>
+        <button id="createUserBtn">Tạo người dùng</button>
+      </div>
+    </div>
+
+    <div id="status" class="status"></div>
+  </div>
+
+  <script src="admin.js"></script>
+</body>
+</html>

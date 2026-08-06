@@ -1,0 +1,330 @@
+using Microsoft.EntityFrameworkCore;
+using project_CRUD.Data;
+using project_CRUD.DTOs;
+using project_CRUD.Models;
+
+namespace project_CRUD.Services
+{
+    public class UserService : IUserService
+    {
+        private readonly AppDbContext _context;
+        private const string AdminRole = "Admin";
+        private const string ManagerRole = "Manager";
+        private const string EmployeeRole = "Employee";
+
+        /// <summary>Khởi tạo service với ngữ cảnh truy cập cơ sở dữ liệu.</summary>
+        public UserService(AppDbContext context)
+        {
+            _context = context;
+        }
+
+        /// <summary>Lấy danh sách người dùng theo phạm vi quyền của người dùng hiện tại.</summary>
+        public async Task<IEnumerable<UserAdminResponseDto>> GetAllUsersAsync(int currentUserId, string currentUserRole)
+        {
+            string dbRole = await GetUserRoleAsync(currentUserId);
+            bool isAdmin = IsAdmin(currentUserRole) || IsAdmin(dbRole);
+            bool isManager = !isAdmin && IsManager(currentUserRole) || IsManager(dbRole);
+
+            IQueryable<User> query = _context.Users
+                .AsNoTracking()
+                .Include(u => u.Department)
+                .Include(u => u.Manager);
+
+            if (isAdmin)
+            {
+                // Admin sees the entire user tree
+            }
+            else if (isManager)
+            {
+                var current = await _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == currentUserId);
+                if (current?.DepartmentId.HasValue == true)
+                {
+                    query = query.Where(u => u.DepartmentId == current.DepartmentId);
+                }
+                else
+                {
+                    query = query.Where(u => u.Id == currentUserId);
+                }
+            }
+            else
+            {
+                query = query.Where(u => u.Id == currentUserId);
+            }
+
+            var list = await query
+                .Select(u => new UserAdminResponseDto
+                {
+                    Id = u.Id,
+                    Username = u.Username,
+                    Role = u.Role,
+                    IsActive = u.IsActive,
+                    DepartmentId = u.DepartmentId,
+                    DepartmentName = u.Department != null ? u.Department.Name : null,
+                    ManagerId = u.ManagerId,
+                    ManagerName = u.Manager != null ? u.Manager.Username : null
+                })
+                .ToListAsync();
+
+            return list;
+        }
+
+        /// <summary>Tổng hợp số liệu tài khoản phục vụ màn hình dashboard quản trị.</summary>
+        public async Task<AdminDashboardDto> GetDashboardSummaryAsync()
+        {
+            // Tính toán các số liệu cần thiết bằng một truy vấn hiệu quả
+            var totalUsers = await _context.Users.CountAsync();
+            var totalAdmins = await _context.Users.CountAsync(u => u.Role == AdminRole);
+            var totalManagers = await _context.Users.CountAsync(u => u.Role == ManagerRole);
+            var totalEmployees = await _context.Users.CountAsync(u => u.Role == EmployeeRole);
+            var activeAccounts = await _context.Users.CountAsync(u => u.IsActive);
+            var lockedAccounts = totalUsers - activeAccounts;
+
+            return new AdminDashboardDto
+            {
+                TotalUsers = totalUsers,
+                TotalAdmins = totalAdmins,
+                TotalManagers = totalManagers,
+                TotalEmployees = totalEmployees,
+                ActiveAccounts = activeAccounts,
+                LockedAccounts = lockedAccounts
+            };
+        }
+
+        /// <summary>Lấy thông tin chi tiết một người dùng theo ID.</summary>
+        public async Task<UserAdminResponseDto?> GetUserByIdAsync(int id)
+        {
+            var user = await _context.Users
+                .AsNoTracking()
+                .Include(u => u.Department)
+                .Include(u => u.Manager)
+                .FirstOrDefaultAsync(u => u.Id == id);
+
+            if (user == null) return null;
+
+            return new UserAdminResponseDto
+            {
+                Id = user.Id,
+                Username = user.Username,
+                Role = user.Role,
+                IsActive = user.IsActive,
+                DepartmentId = user.DepartmentId,
+                DepartmentName = user.Department?.Name,
+                ManagerId = user.ManagerId,
+                ManagerName = user.Manager?.Username
+            };
+        }
+
+        /// <summary>Tạo tài khoản mới, kiểm tra role, phòng ban và quản lý phù hợp.</summary>
+        public async Task<User> CreateUserAsync(CreateUserByAdminDto dto)
+        {
+            if (await _context.Users.AnyAsync(u => u.Username == dto.Username))
+                throw new InvalidOperationException("Tên đăng nhập đã tồn tại.");
+
+            var role = User.NormalizeRole(dto.Role);
+
+            if (dto.DepartmentId.HasValue && !await _context.Departments.AnyAsync(d => d.Id == dto.DepartmentId.Value))
+                throw new ArgumentException("Phòng ban được chọn không tồn tại.");
+
+            User? manager = null;
+            if (dto.ManagerId.HasValue)
+            {
+                manager = await _context.Users.FirstOrDefaultAsync(u => u.Id == dto.ManagerId.Value && u.Role == ManagerRole);
+                if (manager == null)
+                    throw new ArgumentException("Quản lý được chọn không tồn tại hoặc không phải Manager.");
+            }
+
+            var user = User.Create(dto.Username, dto.Password, role);
+            user.AssignDepartment(dto.DepartmentId);
+
+            if (role == AdminRole)
+            {
+                user.SetManager(null);
+            }
+            else if (role == ManagerRole)
+            {
+                if (!dto.DepartmentId.HasValue)
+                    throw new ArgumentException("Manager phải thuộc một Phòng ban.");
+                user.SetManager(null);
+            }
+            else
+            {
+                if (!dto.DepartmentId.HasValue)
+                    throw new ArgumentException("Employee phải thuộc một Phòng ban.");
+
+                if (manager != null)
+                {
+                    if (manager.Id == user.Id)
+                        throw new InvalidOperationException("Người dùng không thể là quản lý của chính mình.");
+                    if (manager.DepartmentId != dto.DepartmentId)
+                        throw new ArgumentException("Quản lý phải cùng phòng ban với nhân viên.");
+                    user.SetManager(manager.Id);
+                }
+                else
+                {
+                    var defaultManager = await FindDepartmentManagerAsync(dto.DepartmentId.Value, null);
+                    if (defaultManager == null)
+                        throw new InvalidOperationException("Không tìm thấy Trưởng phòng cho Phòng ban được chọn.");
+                    user.SetManager(defaultManager.Id);
+                }
+            }
+
+            user.SetActive(true);
+            _context.Users.Add(user);
+            await _context.SaveChangesAsync();
+            return user;
+        }
+
+        /// <summary>Cập nhật role, phòng ban, quản lý và trạng thái của tài khoản không phải Admin.</summary>
+        public async Task<bool> UpdateUserAsync(int id, UpdateUserByAdminDto dto)
+        {
+            var user = await _context.Users.FindAsync(id);
+            if (user == null || string.Equals(user.Role, AdminRole, StringComparison.OrdinalIgnoreCase))
+                return false;
+
+            string role = user.Role;
+            if (!string.IsNullOrWhiteSpace(dto.Role))
+            {
+                role = User.NormalizeRole(dto.Role);
+                user.SetRole(role);
+            }
+
+            if (dto.DepartmentId.HasValue && !await _context.Departments.AnyAsync(d => d.Id == dto.DepartmentId.Value))
+                throw new ArgumentException("Phòng ban được chọn không tồn tại.");
+
+            User? manager = null;
+            if (dto.ManagerId.HasValue)
+            {
+                manager = await _context.Users.FirstOrDefaultAsync(u => u.Id == dto.ManagerId.Value && u.Role == ManagerRole);
+                if (manager == null)
+                    throw new ArgumentException("Quản lý được chọn không tồn tại hoặc không phải Manager.");
+            }
+
+            if (role == AdminRole)
+            {
+                user.AssignDepartment(null);
+                user.SetManager(null);
+            }
+            else if (role == ManagerRole)
+            {
+                if (!dto.DepartmentId.HasValue && user.DepartmentId == null)
+                    throw new ArgumentException("Manager phải thuộc một Phòng ban.");
+
+                user.AssignDepartment(dto.DepartmentId.HasValue ? dto.DepartmentId : user.DepartmentId);
+                user.SetManager(null);
+            }
+            else
+            {
+                var departmentId = dto.DepartmentId.HasValue ? dto.DepartmentId : user.DepartmentId;
+                if (!departmentId.HasValue)
+                    throw new ArgumentException("Employee phải thuộc một Phòng ban.");
+
+                user.AssignDepartment(departmentId);
+                if (manager != null)
+                {
+                    if (manager.Id == user.Id)
+                        throw new InvalidOperationException("Người dùng không thể là quản lý của chính mình.");
+                    if (manager.DepartmentId != departmentId)
+                        throw new ArgumentException("Quản lý phải cùng phòng ban với nhân viên.");
+                    user.SetManager(manager.Id);
+                }
+                else
+                {
+                    var defaultManager = await FindDepartmentManagerAsync(departmentId.Value, user.Id);
+                    if (defaultManager == null)
+                        throw new InvalidOperationException("Không tìm thấy Trưởng phòng cho Phòng ban được chọn.");
+                    user.SetManager(defaultManager.Id);
+                }
+            }
+
+            user.SetActive(dto.IsActive);
+            await _context.SaveChangesAsync();
+            return true;
+        }
+
+        /// <summary>Chuyển đổi trạng thái kích hoạt/khóa của tài khoản không phải Admin.</summary>
+        public async Task<bool> ToggleUserStatusAsync(int id)
+        {
+            var user = await _context.Users.FindAsync(id);
+            if (user == null || string.Equals(user.Role, AdminRole, StringComparison.OrdinalIgnoreCase))
+                return false;
+
+            user.SetActive(!user.IsActive);
+            await _context.SaveChangesAsync();
+            return true;
+        }
+
+        /// <summary>Đặt lại mật khẩu cho người dùng theo ID.</summary>
+        public async Task<bool> ResetUserPasswordAsync(int id, string newPassword)
+        {
+            var user = await _context.Users.FindAsync(id);
+            if (user == null) return false;
+
+            user.SetPassword(newPassword);
+            await _context.SaveChangesAsync();
+            return true;
+        }
+
+        /// <summary>Xóa người dùng cùng các task, tin nhắn liên quan và gỡ liên kết quản lý của cấp dưới.</summary>
+        public async Task<bool> DeleteUserAsync(int id, int currentAdminId)
+        {
+            var user = await _context.Users.FindAsync(id);
+            if (user == null || user.Id == currentAdminId || string.Equals(user.Role, AdminRole, StringComparison.OrdinalIgnoreCase))
+                return false;
+
+            var relatedTasks = await _context.Tasks
+                .Where(t => t.UserId == id)
+                .ToListAsync();
+            _context.Tasks.RemoveRange(relatedTasks);
+
+            var relatedMessages = await _context.ChatMessages
+                .Where(m => m.SenderId == id || m.ReceiverId == id)
+                .ToListAsync();
+            _context.ChatMessages.RemoveRange(relatedMessages);
+
+            var subordinates = await _context.Users
+                .Where(u => u.ManagerId == id)
+                .ToListAsync();
+            foreach (var subordinate in subordinates)
+            {
+                subordinate.SetManager(null);
+            }
+
+            _context.Users.Remove(user);
+            await _context.SaveChangesAsync();
+            return true;
+        }
+
+        /// <summary>Lấy role của người dùng; mặc định là Employee nếu không tìm thấy.</summary>
+        private async Task<string> GetUserRoleAsync(int userId)
+        {
+            var user = await _context.Users.FindAsync(userId);
+            return user?.Role ?? EmployeeRole;
+        }
+
+        /// <summary>Kiểm tra role có phải Admin hay không.</summary>
+        private static bool IsAdmin(string role)
+        {
+            return string.Equals(role, AdminRole, StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>Kiểm tra role có phải Manager hay không.</summary>
+        private static bool IsManager(string role)
+        {
+            return string.Equals(role, ManagerRole, StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>Tìm Manager đầu tiên thuộc phòng ban, có thể loại trừ một người dùng cụ thể.</summary>
+        private async Task<User?> FindDepartmentManagerAsync(int departmentId, int? excludeUserId)
+        {
+            var query = _context.Users
+                .Where(u => u.Role == ManagerRole && u.DepartmentId == departmentId);
+
+            if (excludeUserId.HasValue)
+            {
+                query = query.Where(u => u.Id != excludeUserId.Value);
+            }
+
+            return await query.OrderBy(u => u.Id).FirstOrDefaultAsync();
+        }
+    }
+}
