@@ -8,7 +8,7 @@ namespace project_CRUD.Models
 {
     public class TaskItem : BaseEntity, IValidatableObject
     {
-        // Owner of the task
+        // Người sở hữu công việc này.
         public int UserId { get; private set; }
 
         [ForeignKey("UserId")]
@@ -32,17 +32,17 @@ namespace project_CRUD.Models
         public DateTime StartDate { get; private set; } = DateTime.Now;
         public DateTime DueDate { get; private set; }
 
-        // Submission & review fields
+        // Các trường liên quan đến nộp bài và xem xét.
         public string? SubmissionNote { get; private set; }
         public string? SubmissionUrl { get; private set; }
         public DateTime? SubmittedAt { get; private set; }
         public string? Feedback { get; private set; }
         public DateTime? ReviewedAt { get; private set; }
 
-        // Constructor for EF
+        // Constructor dùng cho EF.
         protected TaskItem() { }
 
-        // Factory / initializer for explicit creation
+        // Tạo đối tượng công việc mới một cách rõ ràng.
         public static TaskItem Create(string title, string description, string priority, string status, DateTime startDate, DateTime dueDate, int userId)
         {
             var t = new TaskItem();
@@ -56,7 +56,7 @@ namespace project_CRUD.Models
             return t;
         }
 
-        // Update basic fields
+        // Cập nhật các thông tin cơ bản của công việc.
         public void SetTitle(string title)
         {
             if (string.IsNullOrWhiteSpace(title)) throw new ArgumentException("Tiêu đề công việc không được để trống.");
@@ -101,7 +101,7 @@ namespace project_CRUD.Models
             TouchUpdated();
         }
 
-        // Domain behaviors
+        // Các hành vi nghiệp vụ của domain.
         public void Submit(string submissionNote, string? submissionUrl, DateTime submittedAt)
         {
             if (string.IsNullOrWhiteSpace(submissionNote)) throw new ArgumentException("Vui lòng nhập nội dung báo cáo / ghi chú nộp bài.");
@@ -112,7 +112,7 @@ namespace project_CRUD.Models
             TouchUpdated();
         }
 
-        // Mark submitted without a submission note (used when only status is updated)
+        // Đánh dấu đã nộp mà không cần ghi chú nộp bài (dùng khi chỉ cập nhật trạng thái).
         public void MarkSubmitted(DateTime submittedAt)
         {
             SubmittedAt = DateTime.SpecifyKind(submittedAt, DateTimeKind.Unspecified);

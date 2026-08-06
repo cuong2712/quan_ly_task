@@ -16,7 +16,7 @@ namespace project_CRUD.Data
         {
             base.OnModelCreating(modelBuilder);
 
-            // 🟢 CHỈ GIỮ DUY NHẤT 1 KHÓA NGOẠI UserId CHO TASKITEM (XÓA BỎ HOÀN TOÀN CreatedBy)
+            // 🟢 CHỈ GIỮ DUY NHẤT 1 KHÓA NGOẠI UserId CHO TASKITEM 
             modelBuilder.Entity<TaskItem>()
                 .HasOne(t => t.User)
                 .WithMany(u => u.Tasks)

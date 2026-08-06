@@ -21,16 +21,16 @@ namespace project_CRUD.Services
 
         public async Task<bool> CanChatAsync(int currentUserId, int otherUserId)
         {
-            if (currentUserId == otherUserId) return false;// ko chat với chính mình
+            if (currentUserId == otherUserId) return false; // Không thể chat với chính mình.
 
             var sender = await _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == currentUserId);
             var receiver = await _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == otherUserId);
             if (sender == null || receiver == null) return false;
 
-            // Admin can chat with anyone
+            // Admin có thể chat với bất kỳ người dùng nào.
             if (string.Equals(sender.Role, AdminRole, StringComparison.OrdinalIgnoreCase)) return true;
 
-            // Only allow chat when both users belong to the same Department
+            // Chỉ cho phép chat khi cả hai người dùng thuộc cùng phòng ban.
             if (sender.DepartmentId.HasValue && receiver.DepartmentId.HasValue && sender.DepartmentId == receiver.DepartmentId)
                 return true;
 
@@ -61,13 +61,13 @@ namespace project_CRUD.Services
                 CreatedAt = chatMessage.CreatedAt
             };
 
-            // SignalR notify receiver
+            // Gửi thông báo qua SignalR cho người nhận.
             await _hubContext.Clients.Group($"User_{dto.ReceiverId}").SendAsync("ReceiveChatMessage", result);
 
             return result;
         }
 
-        public async Task<IEnumerable<ChatMessageDto>> GetConversationAsync(int currentUserId, int otherUserId)// lấy danh sách tin nhắn giữa 2 user
+        public async Task<IEnumerable<ChatMessageDto>> GetConversationAsync(int currentUserId, int otherUserId) // Lấy danh sách tin nhắn giữa 2 người dùng.
         {
             if (!await CanChatAsync(currentUserId, otherUserId)) return Enumerable.Empty<ChatMessageDto>();
 
@@ -77,7 +77,7 @@ namespace project_CRUD.Services
                 .Include(m => m.Receiver)
                 .Where(m => (m.SenderId == currentUserId && m.ReceiverId == otherUserId) ||
                             (m.SenderId == otherUserId && m.ReceiverId == currentUserId))
-                .OrderBy(m => m.CreatedAt)// sắp xếp theo thời gian gửi tin nhắn
+                .OrderBy(m => m.CreatedAt) // Sắp xếp theo thời gian gửi tin nhắn.
                 .Select(m => new ChatMessageDto
                 {
                     Id = m.Id,

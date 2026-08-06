@@ -15,12 +15,14 @@ namespace project_CRUD.Controllers
         private readonly IUserService _userService;
         private readonly IDepartmentService _departmentService;
 
+        // Khởi tạo controller và inject các service cần thiết cho admin.
         public AdminController(IUserService userService, IDepartmentService departmentService)
         {
             _userService = userService;
             _departmentService = departmentService;
         }
 
+        // Lấy ID của admin đang đăng nhập từ claim trong token.
         private bool TryGetCurrentUserId(out int currentAdminId)
         {
             var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value
@@ -30,6 +32,7 @@ namespace project_CRUD.Controllers
             return int.TryParse(userIdClaim, out currentAdminId);
         }
 
+        // Lấy danh sách tất cả người dùng để admin quản lý.
         [HttpGet("users")]
         public async Task<IActionResult> GetAllUsers()
         {
@@ -40,6 +43,7 @@ namespace project_CRUD.Controllers
             return Ok(ApiResponse<IEnumerable<UserAdminResponseDto>>.Success(users, "Lấy danh sách người dùng thành công!", 200));
         }
 
+        // Lấy dữ liệu tổng quan cho dashboard admin.
         [HttpGet("dashboard-summary")]
         public async Task<IActionResult> GetDashboardSummary()
         {
@@ -47,6 +51,7 @@ namespace project_CRUD.Controllers
             return Ok(ApiResponse<AdminDashboardDto>.Success(summary, "Lấy tóm tắt dashboard thành công!", 200));
         }
 
+        // Lấy thông tin chi tiết của một người dùng theo ID.
         [HttpGet("users/{id}")]
         public async Task<IActionResult> GetUserById(int id)
         {
@@ -57,6 +62,7 @@ namespace project_CRUD.Controllers
             return Ok(ApiResponse<UserAdminResponseDto>.Success(user, "Lấy thông tin người dùng thành công!", 200));
         }
 
+        // Tạo tài khoản mới cho người dùng từ phía admin.
         [HttpPost("users")]
         public async Task<IActionResult> CreateUser([FromBody] CreateUserByAdminDto dto)
         {
@@ -75,6 +81,7 @@ namespace project_CRUD.Controllers
             }
         }
 
+        // Cập nhật thông tin tài khoản của người dùng.
         [HttpPut("users/{id}")]
         public async Task<IActionResult> UpdateUser(int id, [FromBody] UpdateUserByAdminDto dto)
         {
@@ -96,6 +103,7 @@ namespace project_CRUD.Controllers
             }
         }
 
+        // Bật hoặc tắt trạng thái hoạt động của một tài khoản.
         [HttpPatch("users/{id}/toggle-status")]
         public async Task<IActionResult> ToggleUserStatus(int id)
         {
@@ -105,6 +113,7 @@ namespace project_CRUD.Controllers
             return Ok(ApiResponse<object>.Success(null, "Đã thay đổi trạng thái tài khoản!", 200));
         }
 
+        // Đặt lại mật khẩu cho một người dùng.
         [HttpPost("users/{id}/reset-password")]
         public async Task<IActionResult> ResetPassword(int id, [FromBody] ResetPasswordDto dto)
         {
@@ -114,6 +123,7 @@ namespace project_CRUD.Controllers
             return Ok(ApiResponse<object>.Success(null, "Đã đặt lại mật khẩu thành công!", 200));
         }
 
+        // Xóa một người dùng khỏi hệ thống nếu được phép.
         [HttpDelete("users/{id}")]
         public async Task<IActionResult> DeleteUser(int id)
         {
@@ -126,6 +136,7 @@ namespace project_CRUD.Controllers
             return Ok(ApiResponse<object>.Success(null, "Xóa người dùng thành công!", 200));
         }
 
+        // Lấy danh sách phòng ban trong hệ thống.
         [HttpGet("departments")]
         public async Task<IActionResult> GetDepartments()
         {
@@ -133,6 +144,7 @@ namespace project_CRUD.Controllers
             return Ok(ApiResponse<IEnumerable<DepartmentResponseDto>>.Success(departments, "Lấy danh sách phòng ban thành công!", 200));
         }
 
+        // Lấy thông tin chi tiết của một phòng ban theo ID.
         [HttpGet("departments/{id}")]
         public async Task<IActionResult> GetDepartmentById(int id)
         {
@@ -143,6 +155,7 @@ namespace project_CRUD.Controllers
             return Ok(ApiResponse<DepartmentResponseDto>.Success(department, "Lấy thông tin phòng ban thành công!", 200));
         }
 
+        // Tạo một phòng ban mới.
         [HttpPost("departments")]
         public async Task<IActionResult> CreateDepartment([FromBody] DepartmentDto dto)
         {
@@ -157,6 +170,7 @@ namespace project_CRUD.Controllers
             }
         }
 
+        // Cập nhật thông tin phòng ban hiện có.
         [HttpPut("departments/{id}")]
         public async Task<IActionResult> UpdateDepartment(int id, [FromBody] DepartmentDto dto)
         {
@@ -166,6 +180,7 @@ namespace project_CRUD.Controllers
             return Ok(ApiResponse<object>.Success(null, "Cập nhật phòng ban thành công!", 200));
         }
 
+        // Xóa một phòng ban khỏi hệ thống.
         [HttpDelete("departments/{id}")]
         public async Task<IActionResult> DeleteDepartment(int id)
         {
