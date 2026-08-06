@@ -26,6 +26,7 @@ namespace project_CRUD.Models
             m.SenderId = senderId;
             m.ReceiverId = receiverId;
             m.Message = message.Trim();
+            m.SetCreatedAt(DateTime.Now);
             return m;
         }
     }

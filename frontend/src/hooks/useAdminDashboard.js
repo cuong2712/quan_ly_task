@@ -1,4 +1,4 @@
-﻿import { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import {
     getAllUsers,
     createUserByAdmin,
@@ -68,13 +68,41 @@ export const useAdminDashboard = () => {
     const unreadMapRef = useRef({});
     const [unreadChatCount, setUnreadChatCount] = useState(0);
 
+    const selectedChatUserRef = useRef(selectedChatUser);
+    useEffect(() => {
+        selectedChatUserRef.current = selectedChatUser;
+    }, [selectedChatUser]);
+
+    // Helper bóc tách dữ liệu mảng và đối tượng linh hoạt từ API response
+    const extractArray = (res) => {
+        if (!res) return [];
+        if (Array.isArray(res)) return res;
+        if (Array.isArray(res.data)) return res.data;
+        if (Array.isArray(res.Data)) return res.Data;
+        if (Array.isArray(res.items)) return res.items;
+        if (Array.isArray(res.Items)) return res.Items;
+        if (Array.isArray(res.data?.data)) return res.data.data;
+        if (Array.isArray(res.data?.Data)) return res.data.Data;
+        if (Array.isArray(res.data?.items)) return res.data.items;
+        if (Array.isArray(res.Data?.items)) return res.Data.items;
+        return [];
+    };
+
+    const extractObject = (res) => {
+        if (!res) return null;
+        if (res.data && typeof res.data === 'object' && !Array.isArray(res.data)) return res.data;
+        if (res.Data && typeof res.Data === 'object' && !Array.isArray(res.Data)) return res.Data;
+        if (typeof res === 'object' && !Array.isArray(res)) return res;
+        return null;
+    };
+
     // Fetch dữ liệu
     const fetchUsers = async () => {
         try {
             setLoading(true);
             const res = await getAllUsers();
-            const data = res?.data || res || [];
-            setUsers(Array.isArray(data) ? data : []);
+            const list = extractArray(res);
+            setUsers(list);
         } catch (error) {
             console.error('Lỗi tải danh sách người dùng:', error);
             setMessage({ text: 'Không thể tải danh sách người dùng.', type: 'error' });
@@ -86,8 +114,8 @@ export const useAdminDashboard = () => {
     const fetchDepartments = async () => {
         try {
             const res = await getDepartments();
-            const data = res?.data || res || [];
-            setDepartments(Array.isArray(data) ? data : []);
+            const list = extractArray(res);
+            setDepartments(list);
         } catch (error) {
             console.error('Lỗi tải danh sách phòng ban:', error);
             setMessage({ text: 'Không thể tải danh sách phòng ban.', type: 'error' });
@@ -98,12 +126,13 @@ export const useAdminDashboard = () => {
         fetchUsers();
         fetchDepartments();
         fetchSummary();
+        fetchChatUsersList();
     }, []);
 
     const fetchSummary = async () => {
         try {
             const res = await getDashboardSummary();
-            const data = res?.data || res || null;
+            const data = extractObject(res);
             setDashboardSummary(data);
         } catch (error) {
             console.error('Lỗi tải tóm tắt dashboard:', error);
@@ -262,7 +291,33 @@ export const useAdminDashboard = () => {
         }
     };
 
-    const managersList = users.filter(u => u.role === 'Manager');
+    const managersList = users.filter(u => (u.role || u.Role) === 'Manager');
+
+    // 🟢 Logic lọc đa tiêu chí
+    const filteredUsers = users.filter((u) => {
+        const usernameStr = (u.username || u.Username || '').toLowerCase();
+        const idStr = String(u.id ?? u.Id ?? '');
+        const deptStr = (u.departmentName || u.DepartmentName || '').toLowerCase();
+        const roleStr = u.role || u.Role || '';
+        const activeBool = u.isActive ?? u.IsActive ?? true;
+        const deptIdNum = u.departmentId ?? u.DepartmentId;
+
+        const term = searchTerm.trim().toLowerCase();
+        const matchesSearch =
+            !term ||
+            usernameStr.includes(term) ||
+            idStr.includes(term) ||
+            deptStr.includes(term);
+
+        const matchesDept = !filterDepartment || deptIdNum === Number(filterDepartment);
+        const matchesRole = !filterRole || roleStr === filterRole;
+        const matchesStatus =
+            !filterStatus ||
+            (filterStatus === 'active' && activeBool) ||
+            (filterStatus === 'inactive' && !activeBool);
+
+        return matchesSearch && matchesDept && matchesRole && matchesStatus;
+    });
 
     // ===== Chat helpers =====
     const syncUnreadCount = () => {
@@ -273,7 +328,7 @@ export const useAdminDashboard = () => {
     const fetchChatUsersList = async () => {
         try {
             const res = await getChatUsers();
-            const list = Array.isArray(res) ? res : (res?.data || res?.data?.data || res?.items || []);
+            const list = extractArray(res);
             setChatUsers(list);
             return list;
         } catch (err) {
@@ -288,7 +343,7 @@ export const useAdminDashboard = () => {
         try {
             if (isLoadMore) setIsLoadingMore(true);
             const res = await getConversation(otherUserId, page, 20);
-            const msgList = Array.isArray(res) ? res : (res?.data || res?.data?.data || []);
+            const msgList = extractArray(res);
             setHasMoreMessages(msgList.length >= 20);
 
             if (isLoadMore) {
@@ -361,18 +416,20 @@ export const useAdminDashboard = () => {
             conn.off('ReceiveChatMessage');
             conn.on('ReceiveChatMessage', (newMsg) => {
                 const senderId = newMsg.senderId || newMsg.SenderId;
+                const receiverId = newMsg.receiverId || newMsg.ReceiverId;
                 const messageContent = newMsg.message || newMsg.Message || newMsg.content || '';
-                const msgTime = new Date(newMsg.createdAt || newMsg.CreatedAt || Date.now()).getTime();
+                const msgTime = newMsg.createdAt || newMsg.CreatedAt || new Date().toISOString();
 
-                const currentSelected = selectedChatUser;
-                if (currentSelected && String(senderId) === String(currentSelected.id)) {
+                const currentSelected = selectedChatUserRef.current;
+                const activeId = currentSelected?.id ?? currentSelected?.Id;
+
+                if (activeId && (String(senderId) === String(activeId) || String(receiverId) === String(activeId))) {
                     setMessages(prev => {
                         if (newMsg.id && prev.some(m => String(m.id) === String(newMsg.id))) return prev;
-                        return [...prev, { id: newMsg.id || Date.now(), senderId, receiverId: newMsg.receiverId || null, message: messageContent, createdAt: newMsg.createdAt || new Date().toISOString(), senderName: newMsg.senderName || newMsg.SenderName }];
+                        return [...prev, { id: newMsg.id || Date.now(), senderId, receiverId, message: messageContent, createdAt: msgTime, senderName: newMsg.senderName || newMsg.SenderName }];
                     });
                     setTimeout(() => messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' }), 50);
                 } else {
-                    // update chatUsers list and unread map
                     unreadMapRef.current[senderId] = (unreadMapRef.current[senderId] || 0) + 1;
                     syncUnreadCount();
                     setChatUsers(prev => {
@@ -389,7 +446,7 @@ export const useAdminDashboard = () => {
             });
         };
 
-        if (isChatOpen) setup();
+        setup();
 
         return () => {
             const conn = getSignalRConnection();
@@ -397,31 +454,14 @@ export const useAdminDashboard = () => {
                 conn.off('ReceiveChatMessage');
             }
         };
-    }, [isChatOpen, selectedChatUser]);
+    }, []);
 
     const getManagersByDepartment = (departmentId) => {
         if (!departmentId) return managersList;
         return managersList.filter(manager => manager.departmentId === Number(departmentId));
     };
 
-    // 🟢 Logic lọc đa tiêu chí
-    const filteredUsers = users.filter((u) => {
-        const term = searchTerm.trim().toLowerCase();
-        const matchesSearch =
-            !term ||
-            u.username?.toLowerCase().includes(term) ||
-            u.id?.toString().includes(term) ||
-            u.departmentName?.toLowerCase().includes(term);
 
-        const matchesDept = !filterDepartment || u.departmentId === Number(filterDepartment);
-        const matchesRole = !filterRole || u.role === filterRole;
-        const matchesStatus =
-            !filterStatus ||
-            (filterStatus === 'active' && u.isActive) ||
-            (filterStatus === 'inactive' && !u.isActive);
-
-        return matchesSearch && matchesDept && matchesRole && matchesStatus;
-    });
 
     // 🟢 Hàm reset nhanh các bộ lọc
     const resetFilters = () => {

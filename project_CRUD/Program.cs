@@ -1,4 +1,4 @@
-﻿using System.Text;
+using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -97,25 +97,79 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
-// 🟢 TỰ ĐỘNG TẠO BẢNG CSDL NẾU CHƯA CÓ
+// 🟢 TỰ ĐỘNG TẠO BẢNG CSDL NẾU CHƯA CÓ VÀ TẠO DỮ LIỆU BAN ĐẦU
 using (var scope = app.Services.CreateScope())
 {
     var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     dbContext.Database.Migrate();
 
-    // Ensure existing plaintext passwords are hashed using domain method
     try
     {
+        // 🟢 1. Tạo phòng ban mẫu nếu chưa có
+        var dept = dbContext.Departments.FirstOrDefault(d => d.Name == "Phòng CNTT");
+        if (dept == null)
+        {
+            dept = project_CRUD.Models.Department.Create("Phòng CNTT", "Phòng Công nghệ thông tin");
+            dbContext.Departments.Add(dept);
+            dbContext.SaveChanges();
+        }
+
+        // Tạo Admin mẫu nếu chưa có
+        if (!dbContext.Users.Any(u => u.Username.ToLower() == "admin"))
+        {
+            var adminUser = project_CRUD.Models.User.Create("admin", "Admin123", "Admin");
+            adminUser.SetActive(true);
+            dbContext.Users.Add(adminUser);
+            dbContext.SaveChanges();
+            Console.WriteLine("🟢 [Data Seed] Đã tạo tài khoản Admin (admin/Admin123)");
+        }
+
+        // Tạo Manager mẫu nếu chưa có
+        if (!dbContext.Users.Any(u => u.Username.ToLower() == "manager"))
+        {
+            var managerUser = project_CRUD.Models.User.Create("manager", "Manager123", "Manager");
+            managerUser.AssignDepartment(dept.Id);
+            managerUser.SetActive(true);
+            dbContext.Users.Add(managerUser);
+            dbContext.SaveChanges();
+            Console.WriteLine("🟢 [Data Seed] Đã tạo tài khoản Manager (manager/Manager123)");
+        }
+
+        // Tạo Employee mẫu nếu chưa có
+        if (!dbContext.Users.Any(u => u.Username.ToLower() == "employee"))
+        {
+            var managerUser = dbContext.Users.FirstOrDefault(u => u.Role == "Manager");
+            var empUser = project_CRUD.Models.User.Create("employee", "Employee123", "Employee");
+            empUser.AssignDepartment(dept.Id);
+            if (managerUser != null) empUser.SetManager(managerUser.Id);
+            empUser.SetActive(true);
+            dbContext.Users.Add(empUser);
+            dbContext.SaveChanges();
+
+            // Tạo Task mẫu cho Employee
+            var sampleTask = project_CRUD.Models.TaskItem.Create(
+                title: "Hoàn thành báo cáo công việc tuần",
+                description: "Cập nhật và nộp báo cáo kết quả công việc hàng tuần cho Quản lý.",
+                priority: "High",
+                status: "To Do",
+                startDate: DateTime.UtcNow,
+                dueDate: DateTime.UtcNow.AddDays(3),
+                userId: empUser.Id
+            );
+            dbContext.Tasks.Add(sampleTask);
+            dbContext.SaveChanges();
+            Console.WriteLine("🟢 [Data Seed] Đã tạo tài khoản Employee (employee/Employee123) kèm 1 Task mẫu!");
+        }
+
+        // 🟢 2. Mã hóa mật khẩu cũ nếu có
         var users = dbContext.Users.ToList();
         bool updated = false;
         foreach (var u in users)
         {
-            // If password is not PBKDF2 format, re-hash it
             var pwdField = typeof(project_CRUD.Models.User).GetProperty("PasswordHash");
             var current = pwdField?.GetValue(u) as string ?? string.Empty;
             if (!current.StartsWith("PBKDF2$"))
             {
-                // Use domain method to hash
                 u.SetPassword(current);
                 updated = true;
             }
@@ -124,8 +178,7 @@ using (var scope = app.Services.CreateScope())
     }
     catch (Exception ex)
     {
-        // Schema may not match yet (e.g., older DB missing CreatedAt). Skip automatic re-hash.
-        Console.WriteLine($"Skipping password migration at startup: {ex.Message}");
+        Console.WriteLine($"[Startup Warning]: {ex.Message}");
     }
 }
 

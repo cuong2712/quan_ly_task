@@ -61,8 +61,9 @@ namespace project_CRUD.Services
                 CreatedAt = chatMessage.CreatedAt
             };
 
-            // Gửi thông báo qua SignalR cho người nhận.
+            // Gửi thông báo qua SignalR cho cả người nhận và người gửi
             await _hubContext.Clients.Group($"User_{dto.ReceiverId}").SendAsync("ReceiveChatMessage", result);
+            await _hubContext.Clients.Group($"User_{senderId}").SendAsync("ReceiveChatMessage", result);
 
             return result;
         }
@@ -93,6 +94,7 @@ namespace project_CRUD.Services
             return messages;
         }
 
+        // Lấy danh sách người dùng có thể trò chuyện với người dùng hiện tại.
         public async Task<IEnumerable<object>> GetChatUsersAsync(int currentUserId)
         {
             var current = await _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == currentUserId);

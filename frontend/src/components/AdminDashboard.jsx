@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useAdminDashboard } from '../hooks/useAdminDashboard';
+import ChatModal from './ChatModal';
 
 export const AdminDashboard = () => {
     const {
@@ -337,74 +338,22 @@ export const AdminDashboard = () => {
                             </div>
                         </form>
                     </div>
-                </div>
-            )}
-+
-+            {/* CHAT MODAL for Admin (can message everyone) */}
-+            {isChatOpen && (
-+                <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50">
-+                    <div className="bg-white rounded-xl max-w-4xl w-full p-0 shadow-xl overflow-hidden">
-+                        <div className="grid grid-cols-3 gap-0 h-[70vh]">
-+                            {/* contacts */}
-+                            <div className="col-span-1 border-r overflow-auto">
-+                                <div className="p-4 border-b flex items-center justify-between">
-+                                    <div className="font-semibold">Danh bạ</div>
-+                                    <button className="text-sm text-slate-500" onClick={() => setIsChatOpen(false)}>Đóng</button>
-+                                </div>
-+                                <div>
-+                                    {chatUsers.map(u => (
-+                                        <div key={u.id} onClick={() => handleSelectContact(u)} className={`p-3 border-b cursor-pointer flex items-center gap-3 ${selectedChatUser && String(selectedChatUser.id) === String(u.id) ? 'bg-slate-50' : ''}`}>
-+                                            <div className="flex-1">
-+                                                <div className="font-semibold">{u.username}</div>
-+                                                <div className="text-xs text-slate-500">{u.departmentName || '---'}</div>
-+                                            </div>
-+                                            {u.unreadCount ? <div className="text-xs bg-rose-100 text-rose-700 rounded-full px-2 py-0.5">{u.unreadCount}</div> : null}
-+                                        </div>
-+                                    ))}
-+                                </div>
-+                            </div>
-+
-+                            {/* messages */}
-+                            <div className="col-span-2 flex flex-col">
-+                                <div className="p-4 border-b">
-+                                    <div className="font-semibold">{selectedChatUser ? selectedChatUser.username : 'Chọn liên hệ'}</div>
-+                                </div>
-+                                <div ref={chatContainerRef} onScroll={handleScrollChat} className="flex-1 overflow-auto p-4 bg-slate-50">
-+                                    {isLoadingMore && <div className="text-center text-xs text-slate-500 mb-2">Đang tải...</div>}
-+                                    {messages.length === 0 ? (
-+                                        <div className="text-center text-slate-400 mt-8">Chưa có tin nhắn nào</div>
-+                                    ) : (
-+                                        messages.map(m => (
-+                                            <div key={m.id} className={`mb-3 max-w-[80%] ${m.senderId === selectedChatUser?.id ? 'ml-auto text-right' : 'mr-auto text-left'}`}>
-+                                                <div className={`inline-block px-3 py-2 rounded-lg ${m.senderId === selectedChatUser?.id ? 'bg-indigo-600 text-white' : 'bg-white text-slate-800 border'}`}>
-+                                                    {m.message}
-+                                                </div>
-+                                                <div className="text-xs text-slate-400 mt-1">{new Date(m.createdAt).toLocaleString()}</div>
-+                                            </div>
-+                                        ))
-+                                    )}
-+                                    <div ref={messagesEndRef} />
-+                                </div>
-+
-+                                {selectedChatUser && (
-+                                    <form onSubmit={handleSendMessage} className="p-3 bg-white border-t flex gap-2">
-+                                        <input
-+                                            type="text"
-+                                            placeholder={`Nhắn cho ${selectedChatUser.username}...`}
-+                                            className="flex-1 p-2 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-indigo-500"
-+                                            value={inputMessage}
-+                                            onChange={(e) => setInputMessage(e.target.value)}
-+                                        />
-+                                        <button type="submit" className="px-4 py-2 bg-indigo-600 text-white font-semibold text-sm rounded-lg hover:bg-indigo-700 cursor-pointer">
-+                                            Gửi
-+                                        </button>
-+                                    </form>
-+                                )}
-+                            </div>
-+                        </div>
-+                    </div>
-+                </div>
-+            )}
+            {/* CHAT MODAL for Admin */}
+            <ChatModal
+                isOpen={isChatOpen}
+                onClose={() => setIsChatOpen(false)}
+                chatUsers={chatUsers}
+                selectedChatUser={selectedChatUser}
+                onSelectContact={handleSelectContact}
+                messages={messages}
+                inputMessage={inputMessage}
+                setInputMessage={setInputMessage}
+                onSendMessage={handleSendMessage}
+                chatContainerRef={chatContainerRef}
+                messagesEndRef={messagesEndRef}
+                onScrollChat={handleScrollChat}
+                isLoadingMore={isLoadingMore}
+            />
 
         </div>
     );

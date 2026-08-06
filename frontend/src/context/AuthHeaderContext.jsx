@@ -5,8 +5,14 @@ export const AuthHeaderContext = createContext();
 export function AuthHeaderProvider({ children }) {
     // Lấy user đã lưu trước đó (nếu có), mặc định nếu chưa đăng nhập thì null
     const [user, setUser] = useState(() => {
-        const saved = localStorage.getItem('currentUser');
-        return saved ? JSON.parse(saved) : null;
+        try {
+            const saved = localStorage.getItem('currentUser');
+            return saved ? JSON.parse(saved) : null;
+        } catch (e) {
+            console.error("Lỗi parse currentUser từ localStorage:", e);
+            localStorage.removeItem('currentUser');
+            return null;
+        }
     });
 
     const login = (userData) => {

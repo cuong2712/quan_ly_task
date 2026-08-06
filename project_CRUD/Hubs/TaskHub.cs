@@ -10,7 +10,9 @@ namespace project_CRUD.Hubs
         public override async Task OnConnectedAsync()
         {
             var userId = Context.User?.FindFirst(ClaimTypes.NameIdentifier)?.Value
-                        ?? Context.User?.FindFirst("id")?.Value;
+                        ?? Context.User?.FindFirst("nameid")?.Value
+                        ?? Context.User?.FindFirst("id")?.Value
+                        ?? Context.User?.FindFirst("sub")?.Value;
 
             if (!string.IsNullOrEmpty(userId))
             {

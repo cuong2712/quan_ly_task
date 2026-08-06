@@ -7,9 +7,10 @@ namespace project_CRUD.Models
     {
         public int Id { get; protected set; }
 
-        public DateTime CreatedAt { get; protected set; } = DateTime.SpecifyKind(DateTime.UtcNow, DateTimeKind.Unspecified);
+        public DateTime CreatedAt { get; protected set; } = DateTime.Now;
         public DateTime? UpdatedAt { get; protected set; }
 
-        protected void TouchUpdated() => UpdatedAt = DateTime.SpecifyKind(DateTime.UtcNow, DateTimeKind.Unspecified);
+        public void SetCreatedAt(DateTime dt) => CreatedAt = dt;
+        protected void TouchUpdated() => UpdatedAt = DateTime.Now;
     }
 }

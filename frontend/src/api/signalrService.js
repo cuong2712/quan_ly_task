@@ -2,15 +2,24 @@ import * as signalR from '@microsoft/signalr';
 
 let connection = null;
 
-// 1. Tạo kết nối SignalR Singleton
 export const getSignalRConnection = () => {
     if (!connection) {
-        // Lấy Token JWT lưu ở localStorage
-        const token = localStorage.getItem('token') || JSON.parse(localStorage.getItem('currentUser') || '{}')?.token;
+        let token = localStorage.getItem('token');
+        if (!token) {
+            try {
+                const saved = localStorage.getItem('currentUser');
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    token = parsed?.token || parsed?.Token;
+                }
+            } catch (e) {
+                token = null;
+            }
+        }
 
         connection = new signalR.HubConnectionBuilder()
             .withUrl('http://localhost:5000/hubs/task', { // Port Backend ASP.NET Core (5000)
-                accessTokenFactory: () => token
+                accessTokenFactory: () => token || ''
             })
             .withAutomaticReconnect([0, 2000, 5000, 10000]) // Tự kết nối lại khi mất mạng
             .configureLogging(signalR.LogLevel.Information)

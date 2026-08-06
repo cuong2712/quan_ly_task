@@ -1,9 +1,10 @@
 import React from 'react';
 import { useAdminDashboard } from '../hooks/useAdminDashboard';
+import ChatModal from '../components/ChatModal';
 import { 
   Users, Building2, UserPlus, Key, Lock, Unlock, 
   Trash2, Edit, CheckCircle2, XCircle, RefreshCw,
-  Search, Filter, Plus
+  Search, Filter, Plus, MessageSquare
 } from 'lucide-react';
 
 export default function AdminDashboard() {
@@ -31,7 +32,14 @@ export default function AdminDashboard() {
     openCreateDeptModal, openEditDeptModal, handleSaveDepartment, handleDeleteDepartment,
     
     getManagersByDepartment,
-    loadData
+    loadData,
+
+    // Chat states & handlers
+    isChatOpen, setIsChatOpen, chatUsers, selectedChatUser,
+    messages, inputMessage, setInputMessage,
+    messagesEndRef, chatContainerRef,
+    isLoadingMore, hasMoreMessages, unreadChatCount,
+    handleSelectContact, handleOpenChatModal, handleSendMessage, handleScrollChat
   } = useAdminDashboard();
 
   return (
@@ -44,12 +52,25 @@ export default function AdminDashboard() {
             <h1 className="text-2xl font-bold text-slate-800">Trang Quản Trị Hệ Thống (Admin)</h1>
             <p className="text-slate-500 text-sm mt-1">Quản lý người dùng, phân quyền role và phòng ban công ty</p>
           </div>
-          <button 
-            onClick={loadData}
-            className="flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-lg font-medium transition"
-          >
-            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} /> Tải lại
-          </button>
+          <div className="flex gap-2 items-center">
+            <button
+              onClick={() => handleOpenChatModal()}
+              className="relative flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg font-medium transition shadow-sm"
+            >
+              <MessageSquare className="w-4 h-4" /> Tin Nhắn
+              {unreadChatCount > 0 && (
+                <span className="absolute -top-1.5 -right-1.5 bg-rose-500 text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center animate-pulse shadow">
+                  {unreadChatCount}
+                </span>
+              )}
+            </button>
+            <button 
+              onClick={loadData}
+              className="flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-lg font-medium transition"
+            >
+              <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} /> Tải lại
+            </button>
+          </div>
         </div>
 
         {/* Thông báo Alert */}
@@ -184,36 +205,44 @@ export default function AdminDashboard() {
                   </thead>
                   <tbody className="divide-y divide-slate-200">
                     {users.length > 0 ? (
-                      users.map(u => (
-                        <tr key={u.id} className="hover:bg-slate-50">
-                          <td className="p-4 font-medium text-slate-800">#{u.id}</td>
-                          <td className="p-4 font-semibold text-slate-900">{u.username}</td>
-                          <td className="p-4">
-                            <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${
-                              u.role === 'Admin' ? 'bg-purple-100 text-purple-700' :
-                              u.role === 'Manager' ? 'bg-amber-100 text-amber-700' : 'bg-blue-100 text-blue-700'
-                            }`}>
-                              {u.role}
-                            </span>
-                          </td>
-                          <td className="p-4">{u.departmentName || <span className="text-slate-400">Chưa gán</span>}</td>
-                          <td className="p-4">{u.managerName || <span className="text-slate-400">Không có</span>}</td>
-                          <td className="p-4">
-                            <span className={`px-2 py-0.5 rounded text-xs font-medium ${
-                              u.isActive ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'
-                            }`}>
-                              {u.isActive ? 'Hoạt động' : 'Đã khóa'}
-                            </span>
-                          </td>
-                          <td className="p-4">
-                            <div className="flex items-center justify-center gap-2">
-                              <button
-                                title="Khóa/Mở khóa"
-                                onClick={() => handleToggleStatus(u.id)}
-                                className="p-1.5 hover:bg-slate-200 rounded text-slate-600 transition"
-                              >
-                                {u.isActive ? <Lock className="w-4 h-4 text-amber-600" /> : <Unlock className="w-4 h-4 text-emerald-600" />}
-                              </button>
+                      users.map(u => {
+                        const userId = u.id ?? u.Id;
+                        const username = u.username || u.Username;
+                        const role = u.role || u.Role;
+                        const deptName = u.departmentName || u.DepartmentName;
+                        const managerName = u.managerName || u.ManagerName;
+                        const isActive = u.isActive ?? u.IsActive ?? true;
+
+                        return (
+                          <tr key={userId} className="hover:bg-slate-50">
+                            <td className="p-4 font-medium text-slate-800">#{userId}</td>
+                            <td className="p-4 font-semibold text-slate-900">{username}</td>
+                            <td className="p-4">
+                              <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${
+                                role === 'Admin' ? 'bg-purple-100 text-purple-700' :
+                                role === 'Manager' ? 'bg-amber-100 text-amber-700' : 'bg-blue-100 text-blue-700'
+                              }`}>
+                                {role}
+                              </span>
+                            </td>
+                            <td className="p-4">{deptName || <span className="text-slate-400">Chưa gán</span>}</td>
+                            <td className="p-4">{managerName || <span className="text-slate-400">Không có</span>}</td>
+                            <td className="p-4">
+                              <span className={`px-2 py-0.5 rounded text-xs font-medium ${
+                                isActive ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'
+                              }`}>
+                                {isActive ? 'Hoạt động' : 'Đã khóa'}
+                              </span>
+                            </td>
+                            <td className="p-4">
+                              <div className="flex items-center justify-center gap-2">
+                                <button
+                                  title="Khóa/Mở khóa"
+                                  onClick={() => handleToggleStatus(userId)}
+                                  className="p-1.5 hover:bg-slate-200 rounded text-slate-600 transition"
+                                >
+                                  {isActive ? <Lock className="w-4 h-4 text-amber-600" /> : <Unlock className="w-4 h-4 text-emerald-600" />}
+                                </button>
                               <button
                                 title="Sửa thông tin"
                                 onClick={() => openEditUserModal(u)}
@@ -238,7 +267,8 @@ export default function AdminDashboard() {
                             </div>
                           </td>
                         </tr>
-                      ))
+                      );
+                    })
                     ) : (
                       <tr>
                         <td colSpan="7" className="p-6 text-center text-slate-400">
@@ -506,6 +536,23 @@ export default function AdminDashboard() {
           </div>
         </div>
       )}
+
+      {/* KHUNG CHAT MODAL DÀNH CHO ADMIN */}
+      <ChatModal
+        isOpen={isChatOpen}
+        onClose={() => setIsChatOpen(false)}
+        chatUsers={chatUsers}
+        selectedChatUser={selectedChatUser}
+        onSelectContact={handleSelectContact}
+        messages={messages}
+        inputMessage={inputMessage}
+        setInputMessage={setInputMessage}
+        onSendMessage={handleSendMessage}
+        chatContainerRef={chatContainerRef}
+        messagesEndRef={messagesEndRef}
+        onScrollChat={handleScrollChat}
+        isLoadingMore={isLoadingMore}
+      />
 
     </div>
   );

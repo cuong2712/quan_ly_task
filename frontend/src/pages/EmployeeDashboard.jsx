@@ -1,5 +1,6 @@
 import React from 'react';
 import { useEmployeeDashboard } from '../hooks/useEmployeeDashboard';
+import ChatModal from '../components/ChatModal';
 
 export default function EmployeeDashboard() {
     const {
@@ -17,7 +18,9 @@ export default function EmployeeDashboard() {
         submissionUrl, setSubmissionUrl,
         isChatOpen, setIsChatOpen, 
         chatUsers, selectedChatUser,
-        messages, inputMessage, setInputMessage, messagesEndRef,
+        messages, inputMessage, setInputMessage, 
+        messagesEndRef, chatContainerRef,
+        isLoadingMore, hasMoreMessages,
         notifications, showNotiDropdown, setShowNotiDropdown,
         toasts, removeToast, unreadChatCount,
         fetchMyTasks,
@@ -27,7 +30,8 @@ export default function EmployeeDashboard() {
         handleSubmitTask,
         handleOpenChatModal,
         handleSelectContact,
-        handleSendMessage
+        handleSendMessage,
+        handleScrollChat
     } = useEmployeeDashboard();
 
     const doneCount = tasks.filter(t => t.status === 'Done').length;
@@ -451,119 +455,22 @@ export default function EmployeeDashboard() {
             )}
 
             {/* MODAL 3: KHUNG CHAT 1-1 */}
-            {isChatOpen && (
-                <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-                    <div className="bg-white rounded-xl w-full max-w-2xl h-[550px] shadow-2xl flex overflow-hidden">
-                        
-                        <div className="w-1/3 border-r bg-gray-50 flex flex-col">
-                            <div className="p-3 border-b bg-indigo-700 text-white font-bold text-sm">
-                                💬 Danh bạ Chat
-                            </div>
-                            
-                            <div className="flex-1 overflow-y-auto divide-y divide-gray-200">
-                                {chatUsers.length > 0 ? (
-                                    chatUsers.map((c) => {
-                                        const isSelected = selectedChatUser?.id === c.id;
-                                        const hasUnread = c.unreadCount > 0;
-                                        const timeStr = c.lastMessageTime 
-                                            ? new Date(c.lastMessageTime).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
-                                            : '';
-
-                                        return (
-                                            <div
-                                                key={c.id}
-                                                onClick={() => handleSelectContact(c)}
-                                                className={`p-3 cursor-pointer transition relative hover:bg-indigo-50/80 ${
-                                                    isSelected ? 'bg-indigo-100/90 font-medium border-l-4 border-indigo-600' :
-                                                    hasUnread ? 'bg-amber-50/80 font-bold' : ''
-                                                }`}
-                                            >
-                                                <div className="flex justify-between items-start">
-                                                    <p className={`text-sm ${hasUnread ? 'font-extrabold text-indigo-900' : 'text-gray-800'}`}>
-                                                        {c.username}
-                                                    </p>
-                                                    {timeStr && <span className="text-[10px] text-gray-400">{timeStr}</span>}
-                                                </div>
-
-                                                <div className="flex justify-between items-center mt-1">
-                                                    <p className={`text-xs truncate max-w-[140px] ${hasUnread ? 'font-bold text-indigo-700' : 'text-gray-500'}`}>
-                                                        {c.lastMessage || <span className="italic text-gray-400">Chưa có tin nhắn</span>}
-                                                    </p>
-                                                    {hasUnread && (
-                                                        <span className="bg-red-500 text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded-full animate-pulse shadow">
-                                                            {c.unreadCount}
-                                                        </span>
-                                                    )}
-                                                </div>
-                                            </div>
-                                        );
-                                    })
-                                ) : (
-                                    <p className="p-4 text-xs text-gray-400 text-center">Không tìm thấy người dùng khác.</p>
-                                )}
-                            </div>
-                        </div>
-
-                        <div className="w-2/3 flex flex-col bg-white">
-                            <div className="bg-indigo-600 text-white p-3.5 flex justify-between items-center">
-                                <div>
-                                    <h3 className="font-bold text-sm">
-                                        {selectedChatUser ? `Trò chuyện với: ${selectedChatUser.username}` : 'Chọn người để chat'}
-                                    </h3>
-                                    {selectedChatUser && <p className="text-xs text-indigo-100">{selectedChatUser.role}</p>}
-                                </div>
-                                <button onClick={() => setIsChatOpen(false)} className="text-white hover:text-gray-200 font-bold text-lg cursor-pointer">
-                                    ✕
-                                </button>
-                            </div>
-
-                            <div className="flex-1 p-4 overflow-y-auto space-y-3 bg-gray-50">
-                                {selectedChatUser ? (
-                                    messages.length > 0 ? (
-                                        messages.map((m) => {
-                                            const isMe = String(m.senderId) === String(user?.id);
-                                            const msgText = m.message || m.content;
-                                            return (
-                                                <div key={m.id} className={`flex flex-col ${isMe ? 'items-end' : 'items-start'}`}>
-                                                    <span className="text-[10px] text-gray-400 mb-0.5">
-                                                        {m.senderName || (isMe ? 'Tôi' : selectedChatUser.username)} - {new Date(m.createdAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}
-                                                    </span>
-                                                    <div className={`p-2.5 rounded-xl text-sm max-w-[80%] ${
-                                                        isMe ? 'bg-indigo-600 text-white rounded-br-none' : 'bg-white border text-gray-800 rounded-bl-none shadow-sm'
-                                                    }`}>
-                                                        {msgText}
-                                                    </div>
-                                                </div>
-                                            );
-                                        })
-                                    ) : (
-                                        <p className="text-xs text-gray-400 text-center py-6">Chưa có tin nhắn nào. Hãy bắt đầu cuộc trò chuyện!</p>
-                                    )
-                                ) : (
-                                    <p className="text-xs text-gray-400 text-center py-6">Vui lòng chọn một người dùng ở cột bên trái.</p>
-                                )}
-                                <div ref={messagesEndRef} />
-                            </div>
-
-                            {selectedChatUser && (
-                                <form onSubmit={handleSendMessage} className="p-3 bg-white border-t flex gap-2">
-                                    <input
-                                        type="text"
-                                        placeholder={`Nhắn cho ${selectedChatUser.username}...`}
-                                        className="flex-1 p-2 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-indigo-500"
-                                        value={inputMessage}
-                                        onChange={(e) => setInputMessage(e.target.value)}
-                                    />
-                                    <button type="submit" className="px-4 py-2 bg-indigo-600 text-white font-semibold text-sm rounded-lg hover:bg-indigo-700 cursor-pointer">
-                                        Gửi
-                                    </button>
-                                </form>
-                            )}
-                        </div>
-
-                    </div>
-                </div>
-            )}
+            <ChatModal
+                isOpen={isChatOpen}
+                onClose={() => setIsChatOpen(false)}
+                chatUsers={chatUsers}
+                selectedChatUser={selectedChatUser}
+                onSelectContact={handleSelectContact}
+                messages={messages}
+                inputMessage={inputMessage}
+                setInputMessage={setInputMessage}
+                onSendMessage={handleSendMessage}
+                chatContainerRef={chatContainerRef}
+                messagesEndRef={messagesEndRef}
+                onScrollChat={handleScrollChat}
+                isLoadingMore={isLoadingMore}
+                currentUser={user}
+            />
         </div>
     );
 }
