@@ -1,3 +1,4 @@
+// quan li user dang nhap, luu vao localStorage de giu trang thai khi reload trang
 import React, { createContext, useContext, useState } from 'react';
 
 export const AuthHeaderContext = createContext();
