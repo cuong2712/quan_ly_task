@@ -55,7 +55,7 @@ export default function LoginPage() {
                 // Kiểm tra phản hồi từ Backend
                 if (res.data?.code === 200 || res.data?.success) {
                     const authData = res.data.data;
-                    
+
                     // Lưu JWT Token & Thông tin User vào LocalStorage
                     localStorage.setItem('token', authData.token);
                     localStorage.setItem('currentUser', JSON.stringify(authData));
@@ -71,7 +71,7 @@ export default function LoginPage() {
             } finally {
                 setLoading(false);
             }
-        } 
+        }
         // 🟢 2. XỬ LÝ ĐĂNG KÝ TÀI KHOẢN
         else {
             if (!username.trim() || !password || !confirmPassword) {
@@ -104,13 +104,13 @@ export default function LoginPage() {
 
                 if (res.data?.code === 200 || res.data?.success) {
                     const authData = res.data.data;
-                    
+
                     localStorage.setItem('token', authData.token);
                     localStorage.setItem('currentUser', JSON.stringify(authData));
 
                     if (login) login(authData);
                     setSuccessMessage('Đăng ký tài khoản thành công! Đang đăng nhập...');
-                    
+
                     setTimeout(() => {
                         navigate('/');
                     }, 1200);
@@ -129,28 +129,26 @@ export default function LoginPage() {
     return (
         <div className="min-h-screen bg-gray-100 flex items-center justify-center p-4">
             <div className="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden border">
-                
+
                 {/* Tab chuyển đổi Đăng nhập / Đăng ký */}
                 <div className="flex border-b">
                     <button
                         type="button"
                         onClick={() => handleSwitchTab(true)}
-                        className={`flex-1 py-4 text-center font-bold text-sm transition cursor-pointer ${
-                            isLoginMode 
-                                ? 'bg-white text-blue-600 border-b-2 border-blue-600' 
+                        className={`flex-1 py-4 text-center font-bold text-sm transition cursor-pointer ${isLoginMode
+                                ? 'bg-white text-blue-600 border-b-2 border-blue-600'
                                 : 'bg-gray-50 text-gray-500 hover:text-gray-700'
-                        }`}
+                            }`}
                     >
                         🔑 Đăng Nhập
                     </button>
                     <button
                         type="button"
                         onClick={() => handleSwitchTab(false)}
-                        className={`flex-1 py-4 text-center font-bold text-sm transition cursor-pointer ${
-                            !isLoginMode 
-                                ? 'bg-white text-blue-600 border-b-2 border-blue-600' 
+                        className={`flex-1 py-4 text-center font-bold text-sm transition cursor-pointer ${!isLoginMode
+                                ? 'bg-white text-blue-600 border-b-2 border-blue-600'
                                 : 'bg-gray-50 text-gray-500 hover:text-gray-700'
-                        }`}
+                            }`}
                     >
                         📝 Đăng Ký
                     </button>
@@ -162,10 +160,10 @@ export default function LoginPage() {
                             {isLoginMode ? 'Chào Mừng Trở Lại' : 'Tạo Tài Khoản Mới'}
                         </h1>
                         <p className="text-xs text-gray-500 mt-1">
-                            {isLoginMode 
-                                ? 'Vui lòng nhập tài khoản để tiếp tục làm việc' 
+                            {isLoginMode
+                                ? 'Vui lòng nhập tài khoản để tiếp tục làm việc'
                                 : 'Điền thông tin bên dưới để khởi tạo tài khoản hệ thống'
-                                
+
                             }
                         </p>
                     </div>

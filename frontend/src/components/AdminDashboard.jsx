@@ -106,13 +106,13 @@ export const AdminDashboard = () => {
                     </div>
 
                     <div className="flex gap-2">
-                        <button 
+                        <button
                             onClick={() => setActiveTab('users')}
                             className={`px-4 py-2 rounded-lg text-sm font-semibold transition ${activeTab === 'users' ? 'bg-indigo-600 text-white' : 'bg-white text-slate-600 border'}`}
                         >
                             👥 Người Dùng ({users.length})
                         </button>
-                        <button 
+                        <button
                             onClick={() => setActiveTab('departments')}
                             className={`px-4 py-2 rounded-lg text-sm font-semibold transition ${activeTab === 'departments' ? 'bg-indigo-600 text-white' : 'bg-white text-slate-600 border'}`}
                         >
@@ -132,14 +132,14 @@ export const AdminDashboard = () => {
             {activeTab === 'users' && (
                 <div className="bg-white rounded-xl shadow-sm border p-5">
                     <div className="flex justify-between items-center mb-4 gap-4">
-                        <input 
+                        <input
                             type="text"
                             placeholder="🔍 Tìm theo username hoặc phòng ban..."
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
                             className="px-4 py-2 border rounded-lg w-72 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                         />
-                        <button 
+                        <button
                             onClick={openCreateUserModal}
                             className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition"
                         >
@@ -165,10 +165,9 @@ export const AdminDashboard = () => {
                                     <td className="p-3 font-mono text-slate-500">#{u.id}</td>
                                     <td className="p-3 font-semibold text-slate-800">{u.username}</td>
                                     <td className="p-3">
-                                        <span className={`px-2 py-1 rounded text-xs font-bold ${
-                                            u.role === 'Admin' ? 'bg-purple-100 text-purple-700' :
+                                        <span className={`px-2 py-1 rounded text-xs font-bold ${u.role === 'Admin' ? 'bg-purple-100 text-purple-700' :
                                             u.role === 'Manager' ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-700'
-                                        }`}>
+                                            }`}>
                                             {u.role}
                                         </span>
                                     </td>
@@ -198,7 +197,7 @@ export const AdminDashboard = () => {
                 <div className="bg-white rounded-xl shadow-sm border p-5">
                     <div className="flex justify-between items-center mb-4">
                         <h2 className="font-semibold text-slate-700">Danh sách Phòng Ban</h2>
-                        <button 
+                        <button
                             onClick={openCreateDeptModal}
                             className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition"
                         >
@@ -236,7 +235,7 @@ export const AdminDashboard = () => {
                         <form onSubmit={(e) => { e.preventDefault(); handleSaveUser(userForm); }} className="space-y-3">
                             <div>
                                 <label className="text-xs font-semibold text-slate-600">Tên đăng nhập</label>
-                                <input 
+                                <input
                                     type="text" required disabled={!!editingUser}
                                     value={userForm.username}
                                     onChange={(e) => setUserForm({ ...userForm, username: e.target.value })}
@@ -247,7 +246,7 @@ export const AdminDashboard = () => {
                             {!editingUser && (
                                 <div>
                                     <label className="text-xs font-semibold text-slate-600">Mật khẩu</label>
-                                    <input 
+                                    <input
                                         type="password" required
                                         value={userForm.password}
                                         onChange={(e) => setUserForm({ ...userForm, password: e.target.value })}
@@ -258,7 +257,7 @@ export const AdminDashboard = () => {
 
                             <div>
                                 <label className="text-xs font-semibold text-slate-600">Vai trò (Role)</label>
-                                <select 
+                                <select
                                     value={userForm.role}
                                     onChange={(e) => setUserForm({ ...userForm, role: e.target.value })}
                                     className="w-full px-3 py-2 border rounded-lg text-sm mt-1"
@@ -271,7 +270,7 @@ export const AdminDashboard = () => {
 
                             <div>
                                 <label className="text-xs font-semibold text-slate-600">Thuộc Phòng ban</label>
-                                <select 
+                                <select
                                     value={userForm.departmentId}
                                     onChange={(e) => setUserForm({ ...userForm, departmentId: e.target.value ? Number(e.target.value) : null })}
                                     className="w-full px-3 py-2 border rounded-lg text-sm mt-1"
@@ -285,7 +284,7 @@ export const AdminDashboard = () => {
 
                             <div>
                                 <label className="text-xs font-semibold text-slate-600">Quản lý trực tiếp (Manager)</label>
-                                <select 
+                                <select
                                     value={userForm.managerId}
                                     onChange={(e) => setUserForm({ ...userForm, managerId: e.target.value ? Number(e.target.value) : null })}
                                     className="w-full px-3 py-2 border rounded-lg text-sm mt-1"
@@ -316,7 +315,7 @@ export const AdminDashboard = () => {
                         <form onSubmit={(e) => { e.preventDefault(); handleSaveDepartment(deptForm); }} className="space-y-3">
                             <div>
                                 <label className="text-xs font-semibold text-slate-600">Tên Phòng ban</label>
-                                <input 
+                                <input
                                     type="text" required
                                     value={deptForm.name}
                                     onChange={(e) => setDeptForm({ ...deptForm, name: e.target.value })}
@@ -325,7 +324,7 @@ export const AdminDashboard = () => {
                             </div>
                             <div>
                                 <label className="text-xs font-semibold text-slate-600">Mô tả</label>
-                                <textarea 
+                                <textarea
                                     rows="3"
                                     value={deptForm.description}
                                     onChange={(e) => setDeptForm({ ...deptForm, description: e.target.value })}
@@ -338,23 +337,27 @@ export const AdminDashboard = () => {
                             </div>
                         </form>
                     </div>
-            {/* CHAT MODAL for Admin */}
-            <ChatModal
-                isOpen={isChatOpen}
-                onClose={() => setIsChatOpen(false)}
-                chatUsers={chatUsers}
-                selectedChatUser={selectedChatUser}
-                onSelectContact={handleSelectContact}
-                messages={messages}
-                inputMessage={inputMessage}
-                setInputMessage={setInputMessage}
-                onSendMessage={handleSendMessage}
-                chatContainerRef={chatContainerRef}
-                messagesEndRef={messagesEndRef}
-                onScrollChat={handleScrollChat}
-                isLoadingMore={isLoadingMore}
-            />
+                    {/* CHAT MODAL for Admin */}
+                    <ChatModal
+                        isOpen={isChatOpen}
+                        onClose={() => setIsChatOpen(false)}
+                        chatUsers={chatUsers}
+                        selectedChatUser={selectedChatUser}
+                        onSelectContact={handleSelectContact}
+                        messages={messages}
+                        inputMessage={inputMessage}
+                        setInputMessage={setInputMessage}
+                        onSendMessage={handleSendMessage}
+                        chatContainerRef={chatContainerRef}
+                        messagesEndRef={messagesEndRef}
+                        onScrollChat={handleScrollChat}
+                        isLoadingMore={isLoadingMore}
+                    />
 
+             
+             
+                </div>
+            )}
         </div>
     );
 };

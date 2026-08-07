@@ -105,7 +105,22 @@
     const role = $('newRole').value;
     const departmentId = $('newDepartment').value ? Number($('newDepartment').value) : null;
     const managerId = $('newManager').value ? Number($('newManager').value) : null;
-    if (!username || !password) return setStatus('Username và Password là bắt buộc', true);
+    if (!username) return setStatus('Vui lòng nhập tên đăng nhập.', true);
+    if (username.length > 50) return setStatus('Tên đăng nhập không được vượt quá 50 ký tự.', true);
+    if (!password || password.length < 6) return setStatus('Mật khẩu phải chứa ít nhất 6 ký tự.', true);
+
+    const hasUpper = /[A-Z]/.test(password);
+    const hasDigit = /[0-9]/.test(password);
+    const hasForbiddenChar = /[.,]/.test(password);
+
+    if (!hasUpper || !hasDigit || hasForbiddenChar) {
+      return setStatus('Mật khẩu phải chứa ít nhất 1 chữ in hoa, 1 chữ số và KHÔNG chứa dấu chấm (.) hoặc dấu phẩy (,).', true);
+    }
+
+    if (!departmentId) {
+      return setStatus('Vui lòng chọn phòng ban cho tài khoản.', true);
+    }
+
     try{
       await api('/users', { method: 'POST', body: JSON.stringify({ username, password, role, departmentId, managerId }) });
       setStatus('Tạo người dùng thành công');

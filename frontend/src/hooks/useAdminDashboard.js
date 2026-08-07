@@ -183,17 +183,49 @@ export const useAdminDashboard = () => {
     // Save Handlers User
     const handleSaveUser = async (formData) => {
         try {
+            const username = formData.username?.trim();
+            const password = formData.password;
+
+            if (!editingUser) {
+                if (!username) {
+                    setMessage({ text: 'Vui lòng nhập tên đăng nhập.', type: 'error' });
+                    return;
+                }
+                if (username.length > 50) {
+                    setMessage({ text: 'Tên đăng nhập không được vượt quá 50 ký tự.', type: 'error' });
+                    return;
+                }
+                if (!password || password.length < 6) {
+                    setMessage({ text: 'Mật khẩu phải chứa ít nhất 6 ký tự.', type: 'error' });
+                    return;
+                }
+
+                const hasUpper = /[A-Z]/.test(password);
+                const hasDigit = /[0-9]/.test(password);
+                const hasForbiddenChar = /[.,]/.test(password);
+
+                if (!hasUpper || !hasDigit || hasForbiddenChar) {
+                    setMessage({ text: 'Mật khẩu phải chứa ít nhất 1 chữ in hoa, 1 chữ số và KHÔNG chứa dấu chấm (.) hoặc dấu phẩy (,).', type: 'error' });
+                    return;
+                }
+            }
+
+            if (!formData.departmentId) {
+                setMessage({ text: 'Vui lòng chọn phòng ban cho tài khoản.', type: 'error' });
+                return;
+            }
+
             // Chuẩn hóa Payload gửi lên API
             const payload = {
                 username: formData.username?.trim(),
                 role: formData.role || 'Employee',
-                
-                departmentId: (formData.departmentId !== '' && formData.departmentId !== null && formData.departmentId !== undefined) 
-                    ? Number(formData.departmentId) 
+
+                departmentId: (formData.departmentId !== '' && formData.departmentId !== null && formData.departmentId !== undefined)
+                    ? Number(formData.departmentId)
                     : null,
 
-                managerId: (formData.managerId !== '' && formData.managerId !== null && formData.managerId !== undefined) 
-                    ? Number(formData.managerId) 
+                managerId: (formData.managerId !== '' && formData.managerId !== null && formData.managerId !== undefined)
+                    ? Number(formData.managerId)
                     : null
             };
 
@@ -213,6 +245,7 @@ export const useAdminDashboard = () => {
             setEditingUser(null);
             fetchUsers();
         } catch (error) {
+            // hiển thị thông báo lỗi từ API nếu có, nếu không thì hiển thị thông báo mặc định
             const apiError = error.response?.data?.message || error.response?.data?.title || 'Lỗi lưu thông tin người dùng!';
             setMessage({ text: apiError, type: 'error' });
         }
@@ -472,7 +505,7 @@ export const useAdminDashboard = () => {
     };
 
     // Cho phép frontend truy cập summary
-    const getDashboardData = () => dashboardSummary; 
+    const getDashboardData = () => dashboardSummary;
 
     return {
         activeTab,
@@ -506,7 +539,7 @@ export const useAdminDashboard = () => {
         handleSaveUser,
         handleToggleStatus,
         handleDeleteUser,
-        
+
         // Modal Reset Pwd
         isResetPwdModalOpen,
         setIsResetPwdModalOpen,

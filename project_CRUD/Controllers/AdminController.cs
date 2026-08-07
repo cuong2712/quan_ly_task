@@ -70,18 +70,17 @@ namespace project_CRUD.Controllers
             try
             {
                 var user = await _userService.CreateUserAsync(dto);
-                return Ok(ApiResponse<object>.Success(new { user.Id, user.Username, user.Role }, "Tạo tài khoản thành công!", 200));
+                return Ok(ApiResponse<object>.Success(new { user.Id, user.Username, user.Role }, "Tạo người dùng thành công!", 200));
             }
             catch (ArgumentException ex)
             {
-                return BadRequest(ApiResponse<object>.Fail(ex.Message, 400));
+                return Ok(ApiResponse<object>.Fail(ex.Message, 400));
             }
             catch (InvalidOperationException ex)
             {
-                return BadRequest(ApiResponse<object>.Fail(ex.Message, 400));
+                return Ok(ApiResponse<object>.Fail(ex.Message, 400));
             }
         }
-
         // Cập nhật thông tin tài khoản của người dùng.
         [HttpPut("users/{id}")]
         public async Task<IActionResult> UpdateUser(int id, [FromBody] UpdateUserByAdminDto dto)

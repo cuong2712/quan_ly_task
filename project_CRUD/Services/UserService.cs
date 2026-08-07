@@ -117,12 +117,32 @@ namespace project_CRUD.Services
         /// <summary>Tạo tài khoản mới, kiểm tra role, phòng ban và quản lý phù hợp.</summary>
         public async Task<User> CreateUserAsync(CreateUserByAdminDto dto)
         {
-            if (await _context.Users.AnyAsync(u => u.Username == dto.Username))
-                throw new InvalidOperationException("Tên đăng nhập đã tồn tại.");
+            if (string.IsNullOrWhiteSpace(dto.Username))
+                throw new ArgumentException("Tên đăng nhập không được để trống.");
+
+            var trimmedUsername = dto.Username.Trim();
+            if (trimmedUsername.Length > 50)
+                throw new ArgumentException("Tên đăng nhập không được vượt quá 50 ký tự.");
+
+            if (await _context.Users.AnyAsync(u => u.Username.ToLower() == trimmedUsername.ToLower()))
+                throw new InvalidOperationException("Tên đăng nhập này đã được sử dụng.");
+
+            if (string.IsNullOrWhiteSpace(dto.Password) || dto.Password.Length < 6)
+                throw new ArgumentException("Mật khẩu phải chứa ít nhất 6 ký tự.");
+
+            bool hasUpper = dto.Password.Any(char.IsUpper);
+            bool hasDigit = dto.Password.Any(char.IsDigit);
+            bool hasForbiddenChar = dto.Password.Contains('.') || dto.Password.Contains(',');
+
+            if (!hasUpper || !hasDigit || hasForbiddenChar)
+                throw new ArgumentException("Mật khẩu phải chứa ít nhất 1 chữ in hoa, 1 chữ số và KHÔNG chứa dấu chấm (.) hoặc dấu phẩy (,).");
 
             var role = User.NormalizeRole(dto.Role);
 
-            if (dto.DepartmentId.HasValue && !await _context.Departments.AnyAsync(d => d.Id == dto.DepartmentId.Value))
+            if (!dto.DepartmentId.HasValue)
+                throw new ArgumentException("Vui lòng chọn phòng ban cho tài khoản.");
+
+            if (!await _context.Departments.AnyAsync(d => d.Id == dto.DepartmentId.Value))
                 throw new ArgumentException("Phòng ban được chọn không tồn tại.");
 
             User? manager = null;
@@ -144,6 +164,13 @@ namespace project_CRUD.Services
             {
                 if (!dto.DepartmentId.HasValue)
                     throw new ArgumentException("Manager phải thuộc một Phòng ban.");
+
+                var existingManager = await _context.Users.FirstOrDefaultAsync(u => u.Role == ManagerRole && u.DepartmentId == dto.DepartmentId.Value);
+                if (existingManager != null)
+                {
+                    throw new InvalidOperationException($"Phòng ban này đã có Quản lý ({existingManager.Username}). Mỗi phòng ban chỉ được có tối đa 1 Quản lý.");
+                }
+
                 user.SetManager(null);
             }
             else
@@ -162,15 +189,30 @@ namespace project_CRUD.Services
                 else
                 {
                     var defaultManager = await FindDepartmentManagerAsync(dto.DepartmentId.Value, null);
-                    if (defaultManager == null)
-                        throw new InvalidOperationException("Không tìm thấy Trưởng phòng cho Phòng ban được chọn.");
-                    user.SetManager(defaultManager.Id);
+                    user.SetManager(defaultManager?.Id);
                 }
             }
 
             user.SetActive(true);
             _context.Users.Add(user);
             await _context.SaveChangesAsync();
+
+            // Nếu tạo mới một Manager, gán ManagerId này cho toàn bộ Employee thuộc phòng ban
+            if (role == ManagerRole && dto.DepartmentId.HasValue)
+            {
+                var employees = await _context.Users
+                    .Where(u => u.DepartmentId == dto.DepartmentId.Value && u.Role == EmployeeRole)
+                    .ToListAsync();
+                foreach (var emp in employees)
+                {
+                    emp.SetManager(user.Id);
+                }
+                if (employees.Any())
+                {
+                    await _context.SaveChangesAsync();
+                }
+            }
+
             return user;
         }
 
@@ -206,10 +248,17 @@ namespace project_CRUD.Services
             }
             else if (role == ManagerRole)
             {
-                if (!dto.DepartmentId.HasValue && user.DepartmentId == null)
+                var targetDeptId = dto.DepartmentId.HasValue ? dto.DepartmentId.Value : user.DepartmentId;
+                if (!targetDeptId.HasValue)
                     throw new ArgumentException("Manager phải thuộc một Phòng ban.");
 
-                user.AssignDepartment(dto.DepartmentId.HasValue ? dto.DepartmentId : user.DepartmentId);
+                var existingManager = await _context.Users.FirstOrDefaultAsync(u => u.Role == ManagerRole && u.DepartmentId == targetDeptId.Value && u.Id != id);
+                if (existingManager != null)
+                {
+                    throw new InvalidOperationException($"Phòng ban này đã có Quản lý ({existingManager.Username}). Mỗi phòng ban chỉ được có tối đa 1 Quản lý.");
+                }
+
+                user.AssignDepartment(targetDeptId.Value);
                 user.SetManager(null);
             }
             else
@@ -230,14 +279,29 @@ namespace project_CRUD.Services
                 else
                 {
                     var defaultManager = await FindDepartmentManagerAsync(departmentId.Value, user.Id);
-                    if (defaultManager == null)
-                        throw new InvalidOperationException("Không tìm thấy Trưởng phòng cho Phòng ban được chọn.");
-                    user.SetManager(defaultManager.Id);
+                    user.SetManager(defaultManager?.Id);
                 }
             }
 
             user.SetActive(dto.IsActive);
             await _context.SaveChangesAsync();
+
+            // Nếu user là Manager, gán ManagerId này cho toàn bộ Employee thuộc cùng phòng ban
+            if (role == ManagerRole && user.DepartmentId.HasValue)
+            {
+                var employees = await _context.Users
+                    .Where(u => u.DepartmentId == user.DepartmentId.Value && u.Role == EmployeeRole)
+                    .ToListAsync();
+                foreach (var emp in employees)
+                {
+                    emp.SetManager(user.Id);
+                }
+                if (employees.Any())
+                {
+                    await _context.SaveChangesAsync();
+                }
+            }
+
             return true;
         }
 

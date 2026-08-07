@@ -24,7 +24,9 @@ namespace project_CRUD.Services
                     Name = d.Name,
                     Description = d.Description,
                     CreatedAt = d.CreatedAt,
-                    MemberCount = d.Users.Count
+                    MemberCount = d.Users.Count,
+                    ManagerId = d.Users.Where(u => u.Role == "Manager").Select(u => (int?)u.Id).FirstOrDefault(),
+                    ManagerName = d.Users.Where(u => u.Role == "Manager").Select(u => u.Username).FirstOrDefault()
                 })
                 .ToListAsync();
         }
@@ -38,13 +40,17 @@ namespace project_CRUD.Services
 
             if (dept == null) return null;
 
+            var manager = dept.Users.FirstOrDefault(u => u.Role == "Manager");
+
             return new DepartmentResponseDto
             {
                 Id = dept.Id,
                 Name = dept.Name,
                 Description = dept.Description,
                 CreatedAt = dept.CreatedAt,
-                MemberCount = dept.Users.Count
+                MemberCount = dept.Users.Count,
+                ManagerId = manager?.Id,
+                ManagerName = manager?.Username
             };
         }
 

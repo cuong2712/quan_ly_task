@@ -27,10 +27,15 @@ namespace project_CRUD.Services
             var receiver = await _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == otherUserId);
             if (sender == null || receiver == null) return false;
 
-            // Admin có thể chat với bất kỳ người dùng nào.
-            if (string.Equals(sender.Role, AdminRole, StringComparison.OrdinalIgnoreCase)) return true;
+            // Admin có thể chat với bất kỳ người dùng nào (gửi và nhận)
+            if (string.Equals(sender.Role, AdminRole, StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(receiver.Role, AdminRole, StringComparison.OrdinalIgnoreCase)) return true;
 
-            // Chỉ cho phép chat khi cả hai người dùng thuộc cùng phòng ban.
+            // Các Manager có thể nhắn tin với nhau (dù khác phòng ban)
+            if (string.Equals(sender.Role, "Manager", StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(receiver.Role, "Manager", StringComparison.OrdinalIgnoreCase)) return true;
+
+            // Manager & Employee / Thành viên thuộc cùng phòng ban có thể nhắn tin cho nhau
             if (sender.DepartmentId.HasValue && receiver.DepartmentId.HasValue && sender.DepartmentId == receiver.DepartmentId)
                 return true;
 
@@ -100,19 +105,56 @@ namespace project_CRUD.Services
             var current = await _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == currentUserId);
             if (current == null) return Enumerable.Empty<object>();
 
+            // Admin: chat được với tất cả mọi người
             if (string.Equals(current.Role, AdminRole, StringComparison.OrdinalIgnoreCase))
             {
                 return await _context.Users.AsNoTracking()
+                    .Include(u => u.Department)
                     .Where(u => u.Id != currentUserId)
-                    .Select(u => new { u.Id, u.Username, u.Role })
+                    .Select(u => new { 
+                        u.Id, 
+                        u.Username, 
+                        u.Role,
+                        DepartmentId = u.DepartmentId,
+                        DepartmentName = u.Department != null ? u.Department.Name : null 
+                    })
                     .ToListAsync();
             }
 
-            if (!current.DepartmentId.HasValue) return Enumerable.Empty<object>();
+            // Manager: chat được với tất cả Admin, tất cả Manager khác (dù khác phòng ban), và Employee thuộc phòng ban mình
+            if (string.Equals(current.Role, "Manager", StringComparison.OrdinalIgnoreCase))
+            {
+                return await _context.Users.AsNoTracking()
+                    .Include(u => u.Department)
+                    .Where(u => u.Id != currentUserId && (
+                        u.Role == AdminRole ||
+                        u.Role == "Manager" ||
+                        (current.DepartmentId.HasValue && u.DepartmentId == current.DepartmentId)
+                    ))
+                    .Select(u => new { 
+                        u.Id, 
+                        u.Username, 
+                        u.Role,
+                        DepartmentId = u.DepartmentId,
+                        DepartmentName = u.Department != null ? u.Department.Name : null 
+                    })
+                    .ToListAsync();
+            }
 
+            // Employee: chat được với tất cả Admin và các thành viên cùng phòng ban (bao gồm Manager phòng ban đó)
             return await _context.Users.AsNoTracking()
-                .Where(u => u.Id != currentUserId && u.DepartmentId == current.DepartmentId)
-                .Select(u => new { u.Id, u.Username, u.Role })
+                .Include(u => u.Department)
+                .Where(u => u.Id != currentUserId && (
+                    u.Role == AdminRole ||
+                    (current.DepartmentId.HasValue && u.DepartmentId == current.DepartmentId)
+                ))
+                .Select(u => new { 
+                    u.Id, 
+                    u.Username, 
+                    u.Role,
+                    DepartmentId = u.DepartmentId,
+                    DepartmentName = u.Department != null ? u.Department.Name : null 
+                })
                 .ToListAsync();
         }
     }

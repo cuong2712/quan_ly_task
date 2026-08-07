@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace project_CRUD.DTOs
 {
     // 1. DTO Trả về thông tin chi tiết User cho Admin
@@ -16,9 +18,17 @@ namespace project_CRUD.DTOs
     // 2. DTO Tạo User mới từ trang Admin
     public class CreateUserByAdminDto
     {
+        [Required(ErrorMessage = "Tên đăng nhập không được để trống.")]
+        [StringLength(50, ErrorMessage = "Tên đăng nhập không được vượt quá 50 ký tự.")]
         public string Username { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Mật khẩu không được để trống.")]
+        [MinLength(6, ErrorMessage = "Mật khẩu phải chứa ít nhất 6 ký tự.")]
         public string Password { get; set; } = string.Empty;
+
         public string Role { get; set; } = "Employee"; // "Admin", "Manager", "Employee"
+
+        [Required(ErrorMessage = "Vui lòng chọn phòng ban cho tài khoản.")]
         public int? DepartmentId { get; set; }
         public int? ManagerId { get; set; }
     }
@@ -53,6 +63,8 @@ namespace project_CRUD.DTOs
         public string? Description { get; set; }
         public DateTime CreatedAt { get; set; }
         public int MemberCount { get; set; }
+        public int? ManagerId { get; set; }
+        public string? ManagerName { get; set; }
     }
 
     // DTO cho dashboard tóm tắt (Admin)

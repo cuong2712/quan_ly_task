@@ -27,6 +27,29 @@ namespace project_CRUD.Controllers
         [HttpPost("register")]
         public async Task<IActionResult> Register([FromBody] RegisterDto registerDto)
         {
+            if (string.IsNullOrWhiteSpace(registerDto.Username))
+            {
+                return Ok(ApiResponse<object?>.FailResult(400, "Tên đăng nhập không được để trống."));
+            }
+            if (registerDto.Username.Trim().Length > 50)
+            {
+                return Ok(ApiResponse<object?>.FailResult(400, "Tên đăng nhập không được vượt quá 50 ký tự."));
+            }
+
+            if (string.IsNullOrWhiteSpace(registerDto.Password) || registerDto.Password.Length < 6)
+            {
+                return Ok(ApiResponse<object?>.FailResult(400, "Mật khẩu phải chứa ít nhất 6 ký tự."));
+            }
+
+            bool hasUpper = registerDto.Password.Any(char.IsUpper);
+            bool hasDigit = registerDto.Password.Any(char.IsDigit);
+            bool hasForbiddenChar = registerDto.Password.Contains('.') || registerDto.Password.Contains(',');
+
+            if (!hasUpper || !hasDigit || hasForbiddenChar)
+            {
+                return Ok(ApiResponse<object?>.FailResult(400, "Mật khẩu phải chứa ít nhất 1 chữ in hoa, 1 chữ số và KHÔNG chứa dấu chấm (.) hoặc dấu phẩy (,)."));
+            }
+
             bool exists = await _context.Users.AnyAsync(u => u.Username.ToLower() == registerDto.Username.Trim().ToLower());
             if (exists)
             {

@@ -308,6 +308,18 @@ export default function AdminDashboard() {
                       {d.memberCount} Thành viên
                     </span>
                   </div>
+
+                  <div className="flex items-center gap-1.5 text-xs bg-white p-2 rounded-md border border-slate-200">
+                    <span className="font-medium text-slate-500">Trưởng phòng:</span>
+                    {d.managerName || (d.managerId && users.find(u => (u.id ?? u.Id) === d.managerId)?.username) ? (
+                      <span className="font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded">
+                        👑 {d.managerName || users.find(u => (u.id ?? u.Id) === d.managerId)?.username}
+                      </span>
+                    ) : (
+                      <span className="italic text-amber-600 font-medium">Chưa có Quản lý</span>
+                    )}
+                  </div>
+
                   <div className="flex justify-end gap-2 pt-2 border-t border-slate-200">
                     <button
                       onClick={() => openEditDeptModal(d)}
@@ -351,16 +363,29 @@ export default function AdminDashboard() {
               </div>
 
               {!editingUser && (
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">Mật khẩu</label>
-                  <input
-                    type="password"
-                    required
-                    value={userFormData.password}
-                    onChange={e => setUserFormData({ ...userFormData, password: e.target.value })}
-                    className="w-full px-3 py-2 border rounded-lg text-sm"
-                  />
-                </div>
+                <>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">Mật khẩu</label>
+                    <input
+                      type="password"
+                      required
+                      placeholder="Nhập mật khẩu..."
+                      value={userFormData.password}
+                      onChange={e => setUserFormData({ ...userFormData, password: e.target.value })}
+                      className="w-full px-3 py-2 border rounded-lg text-sm"
+                    />
+                  </div>
+
+                  <div className="p-3 bg-blue-50 rounded-lg text-[11px] text-blue-800 space-y-1">
+                    <p className="font-bold">📌 Quy tắc đặt mật khẩu:</p>
+                    <ul className="list-disc list-inside space-y-0.5 text-blue-700">
+                      <li>Ít nhất 6 ký tự</li>
+                      <li>Chứa ít nhất 1 chữ cái in hoa (A-Z)</li>
+                      <li>Chứa ít nhất 1 chữ số (0-9)</li>
+                      <li>Không được chứa dấu chấm (.) hoặc phẩy (,)</li>
+                    </ul>
+                  </div>
+                </>
               )}
 
               <div>
@@ -383,7 +408,7 @@ export default function AdminDashboard() {
               {/* 🟢 PHÒNG BAN DẠNG SELECT CÓ NÚT TẠO NHANH */}
               <div>
                 <div className="flex justify-between items-center mb-1">
-                  <label className="block text-xs font-semibold text-slate-600">Phòng ban</label>
+                  <label className="block text-xs font-semibold text-slate-600">Phòng ban <span className="text-red-500">*</span></label>
                   <button
                     type="button"
                     onClick={openCreateDeptModal}
@@ -393,6 +418,7 @@ export default function AdminDashboard() {
                   </button>
                 </div>
                 <select
+                  required
                   value={userFormData.departmentId}
                   onChange={e => setUserFormData({
                     ...userFormData,
@@ -401,11 +427,22 @@ export default function AdminDashboard() {
                   })}
                   className="w-full px-3 py-2 border rounded-lg text-sm bg-white"
                 >
-                  <option value="">-- Chưa gán phòng ban --</option>
+                  <option value="">-- Chọn phòng ban (bắt buộc) --</option>
                   {departments.map(d => (
                     <option key={d.id} value={d.id}>{d.name}</option>
                   ))}
                 </select>
+                {userFormData.role === 'Manager' && userFormData.departmentId && (() => {
+                  const existingMgr = users.find(u => (u.role || u.Role) === 'Manager' && String(u.departmentId ?? u.DepartmentId ?? '') === String(userFormData.departmentId) && String(u.id ?? u.Id) !== String(editingUser?.id));
+                  if (existingMgr) {
+                    return (
+                      <p className="mt-1 text-xs text-amber-700 font-medium bg-amber-50 p-2 rounded border border-amber-200">
+                        ⚠️ Phòng ban này đã có Quản lý: <b>{existingMgr.username || existingMgr.Username}</b>. Mỗi phòng ban chỉ được có 1 Quản lý.
+                      </p>
+                    );
+                  }
+                  return null;
+                })()}
               </div>
 
               <div>

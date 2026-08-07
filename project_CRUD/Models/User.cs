@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
@@ -39,6 +39,9 @@ namespace project_CRUD.Models
 
         protected User() { }
 
+        /// <summary>
+        /// Tạo một đối tượng User mới với username, mật khẩu và vai trò ban đầu.
+        /// </summary>
         public static User Create(string username, string password, string role = "Employee")
         {
             var user = new User();
@@ -48,6 +51,9 @@ namespace project_CRUD.Models
             return user;
         }
 
+        /// <summary>
+        /// Cập nhật tên đăng nhập (Username) của người dùng.
+        /// </summary>
         public void SetUsername(string username)
         {
             if (string.IsNullOrWhiteSpace(username)) throw new ArgumentException("Username cannot be empty");
@@ -55,6 +61,9 @@ namespace project_CRUD.Models
             TouchUpdated();
         }
 
+        /// <summary>
+        /// Cập nhật vai trò (Role) cho người dùng. Nếu chuyển thành Admin hoặc Manager thì xóa gán ManagerId.
+        /// </summary>
         public void SetRole(string role)
         {
             Role = NormalizeRole(role);
@@ -65,6 +74,9 @@ namespace project_CRUD.Models
             TouchUpdated();
         }
 
+        /// <summary>
+        /// Chuẩn hóa chuỗi vai trò nhập vào và kiểm tra tính hợp lệ (chỉ chấp nhận Admin, Manager, Employee).
+        /// </summary>
         public static string NormalizeRole(string? role)
         {
             var normalized = string.IsNullOrWhiteSpace(role) ? "Employee" : role.Trim();
@@ -74,11 +86,25 @@ namespace project_CRUD.Models
             return validValue;
         }
 
+        /// <summary>
+        /// Kiểm tra xem người dùng hiện tại có vai trò Admin hay không.
+        /// </summary>
         public bool IsAdministrator() => string.Equals(Role, "Admin", StringComparison.OrdinalIgnoreCase);
+
+        /// <summary>
+        /// Kiểm tra xem người dùng hiện tại có vai trò Manager hay không.
+        /// </summary>
         public bool IsManager() => string.Equals(Role, "Manager", StringComparison.OrdinalIgnoreCase);
+
+        /// <summary>
+        /// Kiểm tra xem người dùng hiện tại có vai trò Employee hay không.
+        /// </summary>
         public bool IsEmployee() => string.Equals(Role, "Employee", StringComparison.OrdinalIgnoreCase);
 
-        // PBKDF2 hashing format: PBKDF2$iter$saltBase64$hashBase64
+        /// <summary>
+        /// Mã hóa và cập nhật mật khẩu người dùng theo chuẩn PBKDF2 (SHA256).
+        /// Format lưu trữ: PBKDF2$iter$saltBase64$hashBase64
+        /// </summary>
         public void SetPassword(string plainPassword)
         {
             if (string.IsNullOrWhiteSpace(plainPassword)) throw new ArgumentException("Password cannot be empty");
@@ -92,12 +118,15 @@ namespace project_CRUD.Models
             TouchUpdated();
         }
 
+        /// <summary>
+        /// Xác thực mật khẩu nhập vào có khớp với mật khẩu đã mã hóa của tài khoản hay không.
+        /// </summary>
         public bool VerifyPassword(string plainPassword)
         {
             if (string.IsNullOrWhiteSpace(PasswordHash)) return false;
             if (!PasswordHash.StartsWith("PBKDF2$"))
             {
-                // legacy plain text stored - fallback compare
+                // So sánh plain text cho tài khoản cũ (legacy)
                 return PasswordHash == plainPassword;
             }
 
@@ -119,13 +148,18 @@ namespace project_CRUD.Models
             }
         }
 
-        // Other domain behaviors for User (Giữ nguyên cho Admin chỉnh sửa nhân sự)
+        /// <summary>
+        /// Thay đổi trạng thái kích hoạt / khóa của tài khoản.
+        /// </summary>
         public void SetActive(bool active)
         {
             IsActive = active;
             TouchUpdated();
         }
 
+        /// <summary>
+        /// Gán hoặc hủy gán phòng ban cho người dùng. Nếu gỡ phòng ban thì tự động xóa ManagerId.
+        /// </summary>
         public void AssignDepartment(int? departmentId)
         {
             DepartmentId = departmentId;
@@ -136,6 +170,9 @@ namespace project_CRUD.Models
             TouchUpdated();
         }
 
+        /// <summary>
+        /// Gán Quản lý trực tiếp (Manager) cho nhân viên.
+        /// </summary>
         public void SetManager(int? managerId)
         {
             if (managerId.HasValue && managerId.Value == Id)
@@ -148,12 +185,11 @@ namespace project_CRUD.Models
             TouchUpdated();
         }
 
-        // =========================================================================
-        // 🟢 BỔ SUNG CÁC HÀM OOP KIỂM TRA PHẠM VI TRUY CẬP CHO MANAGER / EMPLOYEE
-        // =========================================================================
-
         /// <summary>
-        /// Kiểm tra xem User hiện tại có quyền xem/thao tác trên nhân sự targetUser hay không
+        /// Kiểm tra xem User hiện tại có quyền xem/thao tác trên nhân sự targetUser hay không.
+        /// - Admin xem được toàn bộ.
+        /// - Manager xem nhân sự cùng phòng ban hoặc chính mình.
+        /// - Employee chỉ xem chính mình.
         /// </summary>
         public bool CanAccessUser(User targetUser)
         {
@@ -173,7 +209,10 @@ namespace project_CRUD.Models
         }
 
         /// <summary>
-        /// Kiểm tra xem User hiện tại có quyền xem/thao tác trên Task hay không
+        /// Kiểm tra xem User hiện tại có quyền xem/thao tác trên Task hay không.
+        /// - Admin xem tất cả Task.
+        /// - Manager xem Task của nhân viên cùng phòng ban.
+        /// - Employee chỉ xem Task của chính mình.
         /// </summary>
         public bool CanAccessTask(TaskItem task)
         {
@@ -195,16 +234,22 @@ namespace project_CRUD.Models
         }
 
         /// <summary>
-        /// Kiểm tra xem User hiện tại có quyền nhắn tin với targetUser hay không
+        /// Kiểm tra xem User hiện tại có quyền nhắn tin với targetUser hay không.
+        /// - Admin nhắn được cho tất cả mọi người và ngược lại.
+        /// - Các Manager nhắn tin được với nhau (dù khác phòng ban).
+        /// - Manager & Employee nhắn tin cho người cùng phòng ban.
         /// </summary>
         public bool CanChatWith(User targetUser)
         {
-            if (targetUser == null) return false;
+            if (targetUser == null || Id == targetUser.Id) return false;
 
-            // Luôn nhắn tin được cho Admin
+            // Admin có thể chat với mọi người và ngược lại
             if (IsAdministrator() || targetUser.IsAdministrator()) return true;
 
-            // Manager & Employee chỉ nhắn tin cho người thuộc CÙNG PHÒNG BAN
+            // Các Manager có thể nhắn tin với nhau (cho dù khác phòng ban)
+            if (IsManager() && targetUser.IsManager()) return true;
+
+            // Manager & Employee thuộc CÙNG PHÒNG BAN có thể nhắn tin cho nhau
             return DepartmentId.HasValue 
                 && targetUser.DepartmentId.HasValue 
                 && DepartmentId == targetUser.DepartmentId;
