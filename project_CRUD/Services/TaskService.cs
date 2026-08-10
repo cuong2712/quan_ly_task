@@ -37,7 +37,7 @@ namespace project_CRUD.Services
         // Lấy role hiện tại của người dùng; mặc định là Employee nếu không tìm thấy.
         private async Task<string> GetUserRoleAsync(int userId)
         {
-            var user = await _context.Users.FindAsync(userId);
+            var user = await _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == userId);
             return user?.Role ?? EmployeeRole;
         }
 
@@ -104,7 +104,7 @@ namespace project_CRUD.Services
             bool isAdmin = IsAdmin(role) || IsAdmin(dbRole);
             bool isManager = !isAdmin && (IsManager(role) || IsManager(dbRole));
 
-            IQueryable<TaskItem> query = _context.Tasks.Include(t => t.User);
+            IQueryable<TaskItem> query = _context.Tasks.AsNoTracking().Include(t => t.User);
 
             if (isAdmin)
             {
@@ -190,7 +190,7 @@ namespace project_CRUD.Services
         // Lấy chi tiết một task nếu người dùng hiện tại có quyền truy cập.
         public async Task<TaskResponseDto?> GetTaskByIdAsync(int id, int currentUserId, string role)
         {
-            var task = await _context.Tasks.Include(t => t.User).FirstOrDefaultAsync(t => t.Id == id);
+            var task = await _context.Tasks.AsNoTracking().Include(t => t.User).FirstOrDefaultAsync(t => t.Id == id);
             if (task == null) return null;
 
             if (!await CanAccessTaskAsync(task, currentUserId, role))
@@ -418,6 +418,7 @@ namespace project_CRUD.Services
                 return null;
 
             return await _context.Tasks
+                .AsNoTracking()
                 .Include(t => t.User)
                 .Where(t => t.UserId == targetUserId)
                 .Select(t => new TaskResponseDto
