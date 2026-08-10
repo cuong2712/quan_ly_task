@@ -4,7 +4,7 @@ import ChatModal from '../components/ChatModal';
 import { 
   Users, Building2, UserPlus, Key, Lock, Unlock, 
   Trash2, Edit, CheckCircle2, XCircle, RefreshCw,
-  Search, Filter, Plus, MessageSquare
+  Search, Filter, Plus, MessageSquare, ChevronLeft, ChevronRight
 } from 'lucide-react';
 
 export default function AdminDashboard() {
@@ -12,6 +12,11 @@ export default function AdminDashboard() {
     activeTab, setActiveTab,
     users, departments, loading, message,
     
+    // Phân trang
+    currentPage, setCurrentPage,
+    pageSize, setPageSize,
+    totalPages, totalCount,
+
     // States & Handlers cho Bộ Lọc
     searchTerm, setSearchTerm,
     filterDepartment, setFilterDepartment,
@@ -91,7 +96,7 @@ export default function AdminDashboard() {
               activeTab === 'users' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-500 hover:text-slate-700'
             }`}
           >
-            <Users className="w-4 h-4" /> Quản Lý Người Dùng ({users.length})
+            <Users className="w-4 h-4" /> Quản Lý Người Dùng ({totalCount || users.length})
           </button>
           <button
             onClick={() => setActiveTab('departments')}
@@ -279,6 +284,47 @@ export default function AdminDashboard() {
                   </tbody>
                 </table>
               </div>
+
+              {/* 🟢 Thanh Phân Trang (Pagination Controls) */}
+              {totalPages > 0 && (
+                <div className="p-4 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 bg-slate-50 text-sm text-slate-600">
+                  <div>
+                    Hiển thị <span className="font-semibold text-slate-800">{users.length}</span> / <span className="font-semibold text-slate-800">{totalCount}</span> người dùng (Trang <span className="font-semibold text-slate-800">{currentPage}</span> / <span className="font-semibold text-slate-800">{totalPages}</span>)
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      onClick={() => setCurrentPage(p => Math.max(p - 1, 1))}
+                      disabled={currentPage === 1 || loading}
+                      className="flex items-center gap-1 px-3 py-1.5 border border-slate-200 rounded-lg font-medium text-xs text-slate-600 bg-white hover:bg-slate-100 disabled:opacity-50 disabled:cursor-not-allowed transition"
+                    >
+                      <ChevronLeft className="w-3.5 h-3.5" /> Trước
+                    </button>
+
+                    {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => (
+                      <button
+                        key={pageNum}
+                        onClick={() => setCurrentPage(pageNum)}
+                        disabled={loading}
+                        className={`px-3 py-1.5 border rounded-lg font-medium text-xs transition ${
+                          pageNum === currentPage
+                            ? 'bg-indigo-600 border-indigo-600 text-white shadow-sm'
+                            : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-100'
+                        }`}
+                      >
+                        {pageNum}
+                      </button>
+                    ))}
+
+                    <button
+                      onClick={() => setCurrentPage(p => Math.min(p + 1, totalPages))}
+                      disabled={currentPage === totalPages || totalPages === 0 || loading}
+                      className="flex items-center gap-1 px-3 py-1.5 border border-slate-200 rounded-lg font-medium text-xs text-slate-600 bg-white hover:bg-slate-100 disabled:opacity-50 disabled:cursor-not-allowed transition"
+                    >
+                      Sau <ChevronRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         )}

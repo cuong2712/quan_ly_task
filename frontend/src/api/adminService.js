@@ -4,9 +4,15 @@ import axiosClient from './axiosClient';
 // I. QUẢN LÝ NGƯỜI DÙNG (USERS)
 // ==========================================
 
-// 1. Lấy danh sách toàn bộ User
-export const getAllUsers = async () => {
-    const response = await axiosClient.get('/admin/users');
+// 1. Lấy danh sách User có phân trang & lọc
+export const getAllUsers = async (params = {}) => {
+    const response = await axiosClient.get('/admin/users', { params });
+    return response.data;
+};
+
+// 1b. Lấy toàn bộ danh sách User (dùng cho dropdown/modal)
+export const getAllUsersList = async () => {
+    const response = await axiosClient.get('/admin/all-users');
     return response.data;
 };
 

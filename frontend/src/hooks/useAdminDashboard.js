@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import {
     getAllUsers,
+    getAllUsersList,
     createUserByAdmin,
     updateUserByAdmin,
     toggleUserStatus,
@@ -23,11 +24,16 @@ export const useAdminDashboard = () => {
     const [loading, setLoading] = useState(false);
     const [dashboardSummary, setDashboardSummary] = useState(null);
 
-    // 🟢 State quản lý bộ lọc
+    // 🟢 State quản lý bộ lọc & phân trang
+    const [allUsers, setAllUsers] = useState([]);
     const [searchTerm, setSearchTerm] = useState('');
     const [filterDepartment, setFilterDepartment] = useState(''); // Lọc theo Phòng Ban
     const [filterRole, setFilterRole] = useState('');             // Lọc theo Role
     const [filterStatus, setFilterStatus] = useState('');           // Lọc theo Trạng thái (Active/Inactive)
+    const [currentPage, setCurrentPage] = useState(1);
+    const [pageSize, setPageSize] = useState(7);
+    const [totalPages, setTotalPages] = useState(1);
+    const [totalCount, setTotalCount] = useState(0);
 
     // Modal Reset Password State
     const [isResetPwdModalOpen, setIsResetPwdModalOpen] = useState(false);
@@ -100,14 +106,38 @@ export const useAdminDashboard = () => {
     const fetchUsers = async () => {
         try {
             setLoading(true);
-            const res = await getAllUsers();
+            const params = {
+                search: searchTerm.trim() || undefined,
+                departmentId: filterDepartment || undefined,
+                role: filterRole || undefined,
+                status: filterStatus || undefined,
+                pageNumber: currentPage,
+                pageSize: pageSize
+            };
+            const res = await getAllUsers(params);
+            const dataObj = extractObject(res);
             const list = extractArray(res);
             setUsers(list);
+
+            if (dataObj) {
+                setTotalPages(dataObj.totalPages ?? dataObj.TotalPages ?? 1);
+                setTotalCount(dataObj.totalCount ?? dataObj.TotalCount ?? list.length);
+            }
         } catch (error) {
             console.error('Lỗi tải danh sách người dùng:', error);
             setMessage({ text: 'Không thể tải danh sách người dùng.', type: 'error' });
         } finally {
             setLoading(false);
+        }
+    };
+
+    const fetchAllUsersList = async () => {
+        try {
+            const res = await getAllUsersList();
+            const list = extractArray(res);
+            setAllUsers(list);
+        } catch (error) {
+            console.error('Lỗi tải danh sách toàn bộ người dùng:', error);
         }
     };
 
@@ -122,8 +152,18 @@ export const useAdminDashboard = () => {
         }
     };
 
+    // Refetch users khi phân trang hoặc điều kiện lọc thay đổi
     useEffect(() => {
         fetchUsers();
+    }, [currentPage, pageSize, searchTerm, filterDepartment, filterRole, filterStatus]);
+
+    // Reset về trang 1 khi thay đổi điều kiện lọc
+    useEffect(() => {
+        setCurrentPage(1);
+    }, [searchTerm, filterDepartment, filterRole, filterStatus]);
+
+    useEffect(() => {
+        fetchAllUsersList();
         fetchDepartments();
         fetchSummary();
         fetchChatUsersList();
@@ -324,33 +364,7 @@ export const useAdminDashboard = () => {
         }
     };
 
-    const managersList = users.filter(u => (u.role || u.Role) === 'Manager');
-
-    // 🟢 Logic lọc đa tiêu chí
-    const filteredUsers = users.filter((u) => {
-        const usernameStr = (u.username || u.Username || '').toLowerCase();
-        const idStr = String(u.id ?? u.Id ?? '');
-        const deptStr = (u.departmentName || u.DepartmentName || '').toLowerCase();
-        const roleStr = u.role || u.Role || '';
-        const activeBool = u.isActive ?? u.IsActive ?? true;
-        const deptIdNum = u.departmentId ?? u.DepartmentId;
-
-        const term = searchTerm.trim().toLowerCase();
-        const matchesSearch =
-            !term ||
-            usernameStr.includes(term) ||
-            idStr.includes(term) ||
-            deptStr.includes(term);
-
-        const matchesDept = !filterDepartment || deptIdNum === Number(filterDepartment);
-        const matchesRole = !filterRole || roleStr === filterRole;
-        const matchesStatus =
-            !filterStatus ||
-            (filterStatus === 'active' && activeBool) ||
-            (filterStatus === 'inactive' && !activeBool);
-
-        return matchesSearch && matchesDept && matchesRole && matchesStatus;
-    });
+    const managersList = (allUsers.length > 0 ? allUsers : users).filter(u => (u.role || u.Role) === 'Manager');
 
     // ===== Chat helpers =====
     const syncUnreadCount = () => {
@@ -502,6 +516,7 @@ export const useAdminDashboard = () => {
         setFilterDepartment('');
         setFilterRole('');
         setFilterStatus('');
+        setCurrentPage(1);
     };
 
     // Cho phép frontend truy cập summary
@@ -510,11 +525,19 @@ export const useAdminDashboard = () => {
     return {
         activeTab,
         setActiveTab,
-        users: filteredUsers,
+        users,
         departments,
         managersList,
         loading,
         message,
+
+        // 🟢 Phân trang (Pagination)
+        currentPage,
+        setCurrentPage,
+        pageSize,
+        setPageSize,
+        totalPages,
+        totalCount,
 
         // 🟢 Bộ lọc (Filters)
         searchTerm,
