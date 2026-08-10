@@ -12,13 +12,13 @@ namespace project_CRUD.Services
         private const string ManagerRole = "Manager";
         private const string EmployeeRole = "Employee";
 
-        /// <summary>Khởi tạo service với ngữ cảnh truy cập cơ sở dữ liệu.</summary>
+        // Khởi tạo service với ngữ cảnh truy cập cơ sở dữ liệu.
         public UserService(AppDbContext context)
         {
             _context = context;
         }
 
-        /// <summary>Lấy danh sách người dùng theo phạm vi quyền của người dùng hiện tại.</summary>
+        // Lấy danh sách người dùng theo phạm vi quyền của người dùng hiện tại.
         public async Task<IEnumerable<UserAdminResponseDto>> GetAllUsersAsync(int currentUserId, string currentUserRole)
         {
             string dbRole = await GetUserRoleAsync(currentUserId);
@@ -68,7 +68,7 @@ namespace project_CRUD.Services
             return list;
         }
 
-        /// <summary>Tổng hợp số liệu tài khoản phục vụ màn hình dashboard quản trị.</summary>
+        // Tổng hợp số liệu tài khoản phục vụ màn hình dashboard quản trị.
         public async Task<AdminDashboardDto> GetDashboardSummaryAsync()
         {
             // Tính toán các số liệu cần thiết bằng một truy vấn hiệu quả
@@ -90,7 +90,7 @@ namespace project_CRUD.Services
             };
         }
 
-        /// <summary>Lấy thông tin chi tiết một người dùng theo ID.</summary>
+        // Lấy thông tin chi tiết một người dùng theo ID.
         public async Task<UserAdminResponseDto?> GetUserByIdAsync(int id)
         {
             var user = await _context.Users
@@ -114,7 +114,7 @@ namespace project_CRUD.Services
             };
         }
 
-        /// <summary>Tạo tài khoản mới, kiểm tra role, phòng ban và quản lý phù hợp.</summary>
+        // Tạo tài khoản mới, kiểm tra role, phòng ban và quản lý phù hợp.
         public async Task<User> CreateUserAsync(CreateUserByAdminDto dto)
         {
             if (string.IsNullOrWhiteSpace(dto.Username))
@@ -216,7 +216,7 @@ namespace project_CRUD.Services
             return user;
         }
 
-        /// <summary>Cập nhật role, phòng ban, quản lý và trạng thái của tài khoản không phải Admin.</summary>
+        // Cập nhật role, phòng ban, quản lý và trạng thái của tài khoản không phải Admin.
         public async Task<bool> UpdateUserAsync(int id, UpdateUserByAdminDto dto)
         {
             var user = await _context.Users.FindAsync(id);
@@ -305,7 +305,7 @@ namespace project_CRUD.Services
             return true;
         }
 
-        /// <summary>Chuyển đổi trạng thái kích hoạt/khóa của tài khoản không phải Admin.</summary>
+        // Chuyển đổi trạng thái kích hoạt/khóa của tài khoản không phải Admin.
         public async Task<bool> ToggleUserStatusAsync(int id)
         {
             var user = await _context.Users.FindAsync(id);
@@ -317,7 +317,7 @@ namespace project_CRUD.Services
             return true;
         }
 
-        /// <summary>Đặt lại mật khẩu cho người dùng theo ID.</summary>
+        // Đặt lại mật khẩu cho người dùng theo ID.
         public async Task<bool> ResetUserPasswordAsync(int id, string newPassword)
         {
             var user = await _context.Users.FindAsync(id);
@@ -328,7 +328,7 @@ namespace project_CRUD.Services
             return true;
         }
 
-        /// <summary>Xóa người dùng cùng các task, tin nhắn liên quan và gỡ liên kết quản lý của cấp dưới.</summary>
+        // Xóa người dùng cùng các task, tin nhắn liên quan và gỡ liên kết quản lý của cấp dưới.
         public async Task<bool> DeleteUserAsync(int id, int currentAdminId)
         {
             var user = await _context.Users.FindAsync(id);
@@ -358,26 +358,26 @@ namespace project_CRUD.Services
             return true;
         }
 
-        /// <summary>Lấy role của người dùng; mặc định là Employee nếu không tìm thấy.</summary>
+        // Lấy role của người dùng; mặc định là Employee nếu không tìm thấy.
         private async Task<string> GetUserRoleAsync(int userId)
         {
             var user = await _context.Users.FindAsync(userId);
             return user?.Role ?? EmployeeRole;
         }
 
-        /// <summary>Kiểm tra role có phải Admin hay không.</summary>
+        // Kiểm tra role có phải Admin hay không.
         private static bool IsAdmin(string role)
         {
             return string.Equals(role, AdminRole, StringComparison.OrdinalIgnoreCase);
         }
 
-        /// <summary>Kiểm tra role có phải Manager hay không.</summary>
+        // Kiểm tra role có phải Manager hay không.
         private static bool IsManager(string role)
         {
             return string.Equals(role, ManagerRole, StringComparison.OrdinalIgnoreCase);
         }
 
-        /// <summary>Tìm Manager đầu tiên thuộc phòng ban, có thể loại trừ một người dùng cụ thể.</summary>
+        // Tìm Manager đầu tiên thuộc phòng ban, có thể loại trừ một người dùng cụ thể.
         private async Task<User?> FindDepartmentManagerAsync(int departmentId, int? excludeUserId)
         {
             var query = _context.Users

@@ -5,6 +5,7 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json.Serialization;
+using project_CRUD.Models.Policies;
 
 namespace project_CRUD.Models
 {
@@ -39,9 +40,7 @@ namespace project_CRUD.Models
 
         protected User() { }
 
-        /// <summary>
-        /// Tạo một đối tượng User mới với username, mật khẩu và vai trò ban đầu.
-        /// </summary>
+        // Tạo một đối tượng User mới với username, mật khẩu và vai trò ban đầu.
         public static User Create(string username, string password, string role = "Employee")
         {
             var user = new User();
@@ -51,9 +50,7 @@ namespace project_CRUD.Models
             return user;
         }
 
-        /// <summary>
-        /// Cập nhật tên đăng nhập (Username) của người dùng.
-        /// </summary>
+        // Cập nhật tên đăng nhập (Username) của người dùng.
         public void SetUsername(string username)
         {
             if (string.IsNullOrWhiteSpace(username)) throw new ArgumentException("Username cannot be empty");
@@ -61,9 +58,7 @@ namespace project_CRUD.Models
             TouchUpdated();
         }
 
-        /// <summary>
-        /// Cập nhật vai trò (Role) cho người dùng. Nếu chuyển thành Admin hoặc Manager thì xóa gán ManagerId.
-        /// </summary>
+        // Cập nhật vai trò (Role) cho người dùng. Nếu chuyển thành Admin hoặc Manager thì xóa gán ManagerId.
         public void SetRole(string role)
         {
             Role = NormalizeRole(role);
@@ -74,9 +69,7 @@ namespace project_CRUD.Models
             TouchUpdated();
         }
 
-        /// <summary>
-        /// Chuẩn hóa chuỗi vai trò nhập vào và kiểm tra tính hợp lệ (chỉ chấp nhận Admin, Manager, Employee).
-        /// </summary>
+        // Chuẩn hóa chuỗi vai trò nhập vào và kiểm tra tính hợp lệ (chỉ chấp nhận Admin, Manager, Employee).
         public static string NormalizeRole(string? role)
         {
             var normalized = string.IsNullOrWhiteSpace(role) ? "Employee" : role.Trim();
@@ -86,25 +79,17 @@ namespace project_CRUD.Models
             return validValue;
         }
 
-        /// <summary>
-        /// Kiểm tra xem người dùng hiện tại có vai trò Admin hay không.
-        /// </summary>
+        // Kiểm tra xem người dùng hiện tại có vai trò Admin hay không.
         public bool IsAdministrator() => string.Equals(Role, "Admin", StringComparison.OrdinalIgnoreCase);
 
-        /// <summary>
-        /// Kiểm tra xem người dùng hiện tại có vai trò Manager hay không.
-        /// </summary>
+        // Kiểm tra xem người dùng hiện tại có vai trò Manager hay không.
         public bool IsManager() => string.Equals(Role, "Manager", StringComparison.OrdinalIgnoreCase);
 
-        /// <summary>
-        /// Kiểm tra xem người dùng hiện tại có vai trò Employee hay không.
-        /// </summary>
+        // Kiểm tra xem người dùng hiện tại có vai trò Employee hay không.
         public bool IsEmployee() => string.Equals(Role, "Employee", StringComparison.OrdinalIgnoreCase);
 
-        /// <summary>
-        /// Mã hóa và cập nhật mật khẩu người dùng theo chuẩn PBKDF2 (SHA256).
-        /// Format lưu trữ: PBKDF2$iter$saltBase64$hashBase64
-        /// </summary>
+        // Mã hóa và cập nhật mật khẩu người dùng theo chuẩn PBKDF2 (SHA256).
+        // Format lưu trữ: PBKDF2$iter$saltBase64$hashBase64
         public void SetPassword(string plainPassword)
         {
             if (string.IsNullOrWhiteSpace(plainPassword)) throw new ArgumentException("Password cannot be empty");
@@ -118,9 +103,7 @@ namespace project_CRUD.Models
             TouchUpdated();
         }
 
-        /// <summary>
-        /// Xác thực mật khẩu nhập vào có khớp với mật khẩu đã mã hóa của tài khoản hay không.
-        /// </summary>
+        // Xác thực mật khẩu nhập vào có khớp với mật khẩu đã mã hóa của tài khoản hay không.
         public bool VerifyPassword(string plainPassword)
         {
             if (string.IsNullOrWhiteSpace(PasswordHash)) return false;
@@ -148,18 +131,14 @@ namespace project_CRUD.Models
             }
         }
 
-        /// <summary>
-        /// Thay đổi trạng thái kích hoạt / khóa của tài khoản.
-        /// </summary>
+        // Thay đổi trạng thái kích hoạt / khóa của tài khoản.
         public void SetActive(bool active)
         {
             IsActive = active;
             TouchUpdated();
         }
 
-        /// <summary>
-        /// Gán hoặc hủy gán phòng ban cho người dùng. Nếu gỡ phòng ban thì tự động xóa ManagerId.
-        /// </summary>
+        // Gán hoặc hủy gán phòng ban cho người dùng. Nếu gỡ phòng ban thì tự động xóa ManagerId.
         public void AssignDepartment(int? departmentId)
         {
             DepartmentId = departmentId;
@@ -170,9 +149,7 @@ namespace project_CRUD.Models
             TouchUpdated();
         }
 
-        /// <summary>
-        /// Gán Quản lý trực tiếp (Manager) cho nhân viên.
-        /// </summary>
+        // Gán Quản lý trực tiếp (Manager) cho nhân viên.
         public void SetManager(int? managerId)
         {
             if (managerId.HasValue && managerId.Value == Id)
@@ -185,74 +162,42 @@ namespace project_CRUD.Models
             TouchUpdated();
         }
 
-        /// <summary>
-        /// Kiểm tra xem User hiện tại có quyền xem/thao tác trên nhân sự targetUser hay không.
-        /// - Admin xem được toàn bộ.
-        /// - Manager xem nhân sự cùng phòng ban hoặc chính mình.
-        /// - Employee chỉ xem chính mình.
-        /// </summary>
+        // Kiểm tra xem User hiện tại có quyền xem/thao tác trên nhân sự targetUser hay không.
+        // Hành vi khác nhau tùy role — delegate sang RolePermissionPolicy (polymorphism).
         public bool CanAccessUser(User targetUser)
-        {
-            if (targetUser == null) return false;
+            => RolePermissionPolicy.For(Role).CanAccessUser(this, targetUser);
 
-            // Admin xem được toàn bộ
-            if (IsAdministrator()) return true;
-
-            // Manager chỉ xem được nhân sự thuộc CÙNG PHÒNG BAN (hoặc chính mình)
-            if (IsManager())
-            {
-                return DepartmentId.HasValue && DepartmentId == targetUser.DepartmentId;
-            }
-
-            // Employee chỉ xem được chính mình
-            return Id == targetUser.Id;
-        }
-
-        /// <summary>
-        /// Kiểm tra xem User hiện tại có quyền xem/thao tác trên Task hay không.
-        /// - Admin xem tất cả Task.
-        /// - Manager xem Task của nhân viên cùng phòng ban.
-        /// - Employee chỉ xem Task của chính mình.
-        /// </summary>
+        // Kiểm tra xem User hiện tại có quyền xem/thao tác trên Task hay không.
+        // Hành vi khác nhau tùy role — delegate sang RolePermissionPolicy (polymorphism).
         public bool CanAccessTask(TaskItem task)
-        {
-            if (task == null) return false;
+            => RolePermissionPolicy.For(Role).CanAccessTask(this, task);
 
-            // Admin xem được tất cả Task
-            if (IsAdministrator()) return true;
-
-            // Manager xem được Task của nhân viên thuộc CÙNG PHÒNG BAN
-            if (IsManager())
-            {
-                return task.User != null 
-                    && DepartmentId.HasValue 
-                    && DepartmentId == task.User.DepartmentId;
-            }
-
-            // Employee chỉ xem Task của mình
-            return task.UserId == Id;
-        }
-
-        /// <summary>
-        /// Kiểm tra xem User hiện tại có quyền nhắn tin với targetUser hay không.
-        /// - Admin nhắn được cho tất cả mọi người và ngược lại.
-        /// - Các Manager nhắn tin được với nhau (dù khác phòng ban).
-        /// - Manager & Employee nhắn tin cho người cùng phòng ban.
-        /// </summary>
+        // Kiểm tra xem User hiện tại có quyền nhắn tin với targetUser hay không.
+        // Hành vi khác nhau tùy role — delegate sang RolePermissionPolicy (polymorphism).
         public bool CanChatWith(User targetUser)
+            => RolePermissionPolicy.For(Role).CanChatWith(this, targetUser);
+
+        // Kiểm tra quyền tạo Task (chỉ Admin và Manager).
+        public bool CanCreateTask()
+            => RolePermissionPolicy.For(Role).CanCreateTask(this);
+
+        // Kiểm tra quyền quản lý một User khác.
+        public bool CanManageUser(User target)
+            => RolePermissionPolicy.For(Role).CanManageUser(this, target);
+
+        // Override GetDisplayName để hiển thị thông tin User có ý nghĩa.
+        public override string GetDisplayName()
+            => $"User [{Username}] ({Role})";
+
+        // Override GetValidationErrors để validate các rule nghiệp vụ của User.
+        public override IEnumerable<string> GetValidationErrors()
         {
-            if (targetUser == null || Id == targetUser.Id) return false;
-
-            // Admin có thể chat với mọi người và ngược lại
-            if (IsAdministrator() || targetUser.IsAdministrator()) return true;
-
-            // Các Manager có thể nhắn tin với nhau (cho dù khác phòng ban)
-            if (IsManager() && targetUser.IsManager()) return true;
-
-            // Manager & Employee thuộc CÙNG PHÒNG BAN có thể nhắn tin cho nhau
-            return DepartmentId.HasValue 
-                && targetUser.DepartmentId.HasValue 
-                && DepartmentId == targetUser.DepartmentId;
+            if (string.IsNullOrWhiteSpace(Username))
+                yield return "Username không được để trống.";
+            if (string.IsNullOrWhiteSpace(PasswordHash))
+                yield return "Mật khẩu chưa được thiết lập.";
+            if (!new[] { "Admin", "Manager", "Employee" }.Contains(Role))
+                yield return $"Role '{Role}' không hợp lệ.";
         }
     }
 }

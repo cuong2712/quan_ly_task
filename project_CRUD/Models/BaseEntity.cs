@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace project_CRUD.Models
 {
@@ -12,5 +14,18 @@ namespace project_CRUD.Models
 
         public void SetCreatedAt(DateTime dt) => CreatedAt = dt;
         protected void TouchUpdated() => UpdatedAt = DateTime.Now;
+
+        // Trả về danh sách lỗi validation của entity.
+        // Subclass override để thêm rule nghiệp vụ riêng.
+        public virtual IEnumerable<string> GetValidationErrors()
+            => Enumerable.Empty<string>();
+
+        // Trả về chuỗi mô tả thân thiện của entity (dùng cho log, error message).
+        // Subclass override để hiển thị thông tin có ý nghĩa hơn.
+        public virtual string GetDisplayName()
+            => $"{GetType().Name} [Id={Id}]";
+
+        // Kiểm tra entity có hợp lệ không (không có lỗi validation).
+        public bool IsValid() => !GetValidationErrors().Any();
     }
-}
+}

@@ -88,9 +88,9 @@ namespace project_CRUD.Services
                 {
                     Id = m.Id,
                     SenderId = m.SenderId,
-                    SenderName = m.Sender.Username,
+                    SenderName = m.Sender != null ? m.Sender.Username : string.Empty,
                     ReceiverId = m.ReceiverId,
-                    ReceiverName = m.Receiver.Username,
+                    ReceiverName = m.Receiver != null ? m.Receiver.Username : string.Empty,
                     Message = m.Message,
                     CreatedAt = m.CreatedAt
                 })

@@ -34,5 +34,16 @@ namespace project_CRUD.Models
             if (string.IsNullOrWhiteSpace(name)) throw new ArgumentException("Department name required");
             Name = name.Trim();
         }
+
+        // Override GetDisplayName để hiển thị tên phòng ban.
+        public override string GetDisplayName()
+            => $"Phòng ban [{Name}]";
+
+        // Override GetValidationErrors để validate các rule nghiệp vụ của Department.
+        public override IEnumerable<string> GetValidationErrors()
+        {
+            if (string.IsNullOrWhiteSpace(Name))
+                yield return "Tên phòng ban không được để trống.";
+        }
     }
 }

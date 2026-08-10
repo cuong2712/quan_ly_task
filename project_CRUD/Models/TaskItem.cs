@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -138,13 +138,22 @@ namespace project_CRUD.Models
 
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
-            if (DueDate <= StartDate)
-            {
-                yield return new ValidationResult(
-                    "Thời gian kết thúc (DueDate) phải lớn hơn thời gian bắt đầu (StartDate).",
-                    new[] { nameof(DueDate) }
-                );
-            }
+            // Tái sử dụng GetValidationErrors() — tránh duplicate logic.
+            foreach (var error in GetValidationErrors())
+                yield return new ValidationResult(error);
+        }
+
+        // Override GetDisplayName để hiển thị thông tin Task có ý nghĩa.
+        public override string GetDisplayName()
+            => $"Task [{Title}] ({Status})";
+
+        // Override GetValidationErrors để validate các rule nghiệp vụ của TaskItem.
+        public override IEnumerable<string> GetValidationErrors()
+        {
+            if (string.IsNullOrWhiteSpace(Title))
+                yield return "Tiêu đề công việc không được để trống.";
+            if (DueDate != default && StartDate != default && DueDate <= StartDate)
+                yield return "Thời gian kết thúc (DueDate) phải lớn hơn thời gian bắt đầu (StartDate).";
         }
     }
 }
