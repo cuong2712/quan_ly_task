@@ -6,6 +6,15 @@ namespace project_CRUD.Services
     public interface IUserService
     {
         Task<IEnumerable<UserAdminResponseDto>> GetAllUsersAsync(int currentUserId, string currentUserRole);
+        Task<PagedResultDto<UserAdminResponseDto>> GetUsersPagedAsync(
+            string? search,
+            int? departmentId,
+            string? role,
+            string? status,
+            int pageNumber,
+            int pageSize,
+            int currentUserId,
+            string currentUserRole);
         Task<UserAdminResponseDto?> GetUserByIdAsync(int id);
         Task<User> CreateUserAsync(CreateUserByAdminDto dto);
         Task<bool> UpdateUserAsync(int id, UpdateUserByAdminDto dto);

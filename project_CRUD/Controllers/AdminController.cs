@@ -33,15 +33,34 @@ namespace project_CRUD.Controllers
             return int.TryParse(userIdClaim, out currentAdminId);
         }
 
-        // Lấy danh sách tất cả người dùng để admin quản lý.
+        // Lấy danh sách người dùng phân trang để admin quản lý.
         [HttpGet("users")]
-        public async Task<IActionResult> GetAllUsers()
+        public async Task<IActionResult> GetAllUsers(
+            [FromQuery] string? search,
+            [FromQuery] int? departmentId,
+            [FromQuery] string? role,
+            [FromQuery] string? status,
+            [FromQuery] int pageNumber = 1,
+            [FromQuery] int pageSize = 7)
+        {
+            if (!TryGetCurrentUserId(out int currentAdminId))
+                return Unauthorized(ApiResponse<object>.Fail("Token không hợp lệ.", 401));
+
+            var pagedResult = await _userService.GetUsersPagedAsync(
+                search, departmentId, role, status, pageNumber, pageSize, currentAdminId, "Admin");
+
+            return Ok(ApiResponse<PagedResultDto<UserAdminResponseDto>>.Success(pagedResult, "Lấy danh sách người dùng thành công!", 200));
+        }
+
+        // Lấy toàn bộ danh sách người dùng (dùng cho dropdown/modal)
+        [HttpGet("all-users")]
+        public async Task<IActionResult> GetAllUsersList()
         {
             if (!TryGetCurrentUserId(out int currentAdminId))
                 return Unauthorized(ApiResponse<object>.Fail("Token không hợp lệ.", 401));
 
             var users = await _userService.GetAllUsersAsync(currentAdminId, "Admin");
-            return Ok(ApiResponse<IEnumerable<UserAdminResponseDto>>.Success(users, "Lấy danh sách người dùng thành công!", 200));
+            return Ok(ApiResponse<IEnumerable<UserAdminResponseDto>>.Success(users, "Lấy toàn bộ danh sách người dùng thành công!", 200));
         }
 
         // Lấy dữ liệu tổng quan cho dashboard admin.

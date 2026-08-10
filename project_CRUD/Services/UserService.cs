@@ -68,6 +68,107 @@ namespace project_CRUD.Services
             return list;
         }
 
+        public async Task<PagedResultDto<UserAdminResponseDto>> GetUsersPagedAsync(
+            string? search,
+            int? departmentId,
+            string? role,
+            string? status,
+            int pageNumber,
+            int pageSize,
+            int currentUserId,
+            string currentUserRole)
+        {
+            string dbRole = await GetUserRoleAsync(currentUserId);
+            bool isAdmin = IsAdmin(currentUserRole) || IsAdmin(dbRole);
+            bool isManager = !isAdmin && IsManager(currentUserRole) || IsManager(dbRole);
+
+            IQueryable<User> query = _context.Users
+                .AsNoTracking()
+                .Include(u => u.Department)
+                .Include(u => u.Manager);
+
+            if (isAdmin)
+            {
+                // Admin sees all users
+            }
+            else if (isManager)
+            {
+                var current = await _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == currentUserId);
+                if (current?.DepartmentId.HasValue == true)
+                {
+                    query = query.Where(u => u.DepartmentId == current.DepartmentId);
+                }
+                else
+                {
+                    query = query.Where(u => u.Id == currentUserId);
+                }
+            }
+            else
+            {
+                query = query.Where(u => u.Id == currentUserId);
+            }
+
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                string term = search.Trim().ToLower();
+                query = query.Where(u => u.Username.ToLower().Contains(term) ||
+                                         u.Id.ToString().Contains(term) ||
+                                         (u.Department != null && u.Department.Name.ToLower().Contains(term)));
+            }
+
+            if (departmentId.HasValue)
+            {
+                query = query.Where(u => u.DepartmentId == departmentId.Value);
+            }
+
+            if (!string.IsNullOrWhiteSpace(role))
+            {
+                query = query.Where(u => u.Role.ToLower() == role.Trim().ToLower());
+            }
+
+            if (!string.IsNullOrWhiteSpace(status))
+            {
+                if (status.Equals("active", StringComparison.OrdinalIgnoreCase))
+                {
+                    query = query.Where(u => u.IsActive == true);
+                }
+                else if (status.Equals("inactive", StringComparison.OrdinalIgnoreCase))
+                {
+                    query = query.Where(u => u.IsActive == false);
+                }
+            }
+
+            int totalCount = await query.CountAsync();
+
+            int validPageNumber = pageNumber < 1 ? 1 : pageNumber;
+            int validPageSize = pageSize < 1 ? 7 : pageSize;
+
+            var items = await query
+                .OrderBy(u => u.Id)
+                .Skip((validPageNumber - 1) * validPageSize)
+                .Take(validPageSize)
+                .Select(u => new UserAdminResponseDto
+                {
+                    Id = u.Id,
+                    Username = u.Username,
+                    Role = u.Role,
+                    IsActive = u.IsActive,
+                    DepartmentId = u.DepartmentId,
+                    DepartmentName = u.Department != null ? u.Department.Name : null,
+                    ManagerId = u.ManagerId,
+                    ManagerName = u.Manager != null ? u.Manager.Username : null
+                })
+                .ToListAsync();
+
+            return new PagedResultDto<UserAdminResponseDto>
+            {
+                Items = items,
+                TotalCount = totalCount,
+                PageNumber = validPageNumber,
+                PageSize = validPageSize
+            };
+        }
+
         // Tổng hợp số liệu tài khoản phục vụ màn hình dashboard quản trị.
         public async Task<AdminDashboardDto> GetDashboardSummaryAsync()
         {
