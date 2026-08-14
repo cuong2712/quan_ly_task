@@ -7,7 +7,7 @@ namespace project_CRUD.DTOs
         public int Code { get; set; } = 200;
 
         
-        // nhưng JsonPropertyName vẫn giữ là "success" khi xuất ra JSON trên Postman.
+        // nhưngopertyNa JsonPrme vẫn giữ là "success" khi xuất ra JSON trên Postman.
         [JsonPropertyName("success")]
         public bool IsSuccess { get; set; }
 
